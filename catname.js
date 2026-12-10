@@ -11,7 +11,7 @@
     'Cabinet Handles': 'Zinc Handle'
   };
   var HIDE = { 'Aluminium Knob': 1 };
-  var PASTEL = ['#F4C7D3', '#BFE3D0', '#CFC6F2', '#F8D4B4', '#BBD9F2', '#EFE3A6', '#D9C9B6'];
+  var PASTEL = ['#E3CF9E'];
 
   /* index.html me hardcoded products bhi hote hain — HIDE wali category ke products list se hata do */
   try {
