@@ -13,6 +13,14 @@
   var HIDE = { 'Aluminium Knob': 1 };
   var PASTEL = ['#F4C7D3', '#BFE3D0', '#CFC6F2', '#F8D4B4', '#BBD9F2', '#EFE3A6', '#D9C9B6'];
 
+  /* index.html me hardcoded products bhi hote hain — HIDE wali category ke products list se hata do */
+  try {
+    var cut = false;
+    for (var k = P.length - 1; k >= 0; k--) if (HIDE[P[k].category]) { P.splice(k, 1); cut = true; }
+    if (typeof CATS !== 'undefined') for (var j = CATS.length - 1; j >= 0; j--) if (HIDE[CATS[j].name]) CATS.splice(j, 1);
+    if (cut && typeof render === 'function') render();
+  } catch (e) {}
+
   var css = document.createElement('style');
   css.textContent =
     '#chips .chip[data-s]{font-size:0!important}' +
