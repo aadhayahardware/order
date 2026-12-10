@@ -8,7 +8,8 @@
     'Zinc Mortise Handles': 'Zinc Mortise',
     'SS Cabinet Handles': 'SS Handle',
     'Kadi Handle': 'SS Kadi',
-    'Cabinet Handles': 'Zinc Handle'
+    'Cabinet Handles': 'Zinc Handle',
+    'Bathroom Accessories': 'Bath Acc'
   };
   var HIDE = { 'Aluminium Knob': 1 };
   var PASTEL = ['#E3CF9E'];

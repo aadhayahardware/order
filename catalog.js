@@ -15,7 +15,7 @@ var URL = "https://rtgfbovemrxfsiflwmvp.supabase.co/rest/v1/v_public_catalog" +
   "&finishes=neq.%5B%5D&order=sort_order.asc";
 var KEY = "sb_publishable_BjpMZA25KLEHoDiX1FYZmA_W_7XBwjN";
 var CK = "aad_dbcat_v3"; /* v3: Door Stoppers + General + accessories → Accessories, naye codes */
-var PH = {}, PH2 = {}; /* code -> uploaded photo URL (accounting app se) */
+var PH = {}, PH2 = {}, DBC = {}; /* code -> uploaded photo URL (accounting app se) */
 
 /* Nayi category ki tagline + 50% OFF wali categories */
 var TAGLINE = { "Knobs": "Zinc Alloy Designer Knobs", "Accessories": "Premium Accessories" };
@@ -37,7 +37,18 @@ function merge(rows) {
     /* IMG[] code ke space / * / ” ko "_" bana deta hai (HEAVY CONSIL 1” → HEAVY_CONSIL_1_.jpg) — dono naam se photo milni chahiye */
     if (r.image_url && r.image_url.indexOf("supabase.co") > -1) PH[r.code] = PH[safe(r.code)] = r.image_url;
     if (r.image2_url) PH2[r.code] = r.image2_url;
-    if (!r.category || has(r.code)) { if (r.isNew) P.forEach(function (p) { if (p.code === r.code) p.isNew = true; }); return; }
+    if (!r.category || has(r.code)) {
+      if (r.isNew) P.forEach(function (p) { if (p.code === r.code) p.isNew = true; });
+      /* DB se aaya product (purani cache wala) dusri category me gaya ho to yahan bhi badlo */
+      if (r.category && DBC[r.code]) P.forEach(function (p) {
+        if (p.code === r.code && p.category !== r.category) {
+          p.category = r.category; added++;
+          if (!hasCat(r.category)) { CATS.push({ name: r.category, tagline: TAGLINE[r.category] || "Premium Range" }); newCats.push(r.category); }
+        }
+      });
+      return;
+    }
+    DBC[r.code] = 1;
     P.push({
       code: r.code, name: r.name || r.code, category: r.category,
       series: r.series || "", material: r.material || "",
