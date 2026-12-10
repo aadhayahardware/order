@@ -37,11 +37,17 @@
     /* wordmark: letters rise in, then a gold light sweeps across in step with the mark */
     '.am-word{display:inline-flex}' +
     '.am-word i{font-style:normal;display:inline-block;animation:amUp .6s cubic-bezier(.2,.8,.2,1) both}' +
-    '.am-word.am-sweep{display:inline-block;background:linear-gradient(100deg,currentColor 0 36%,#A8822E 44%,#E9C76B 50%,#A8822E 56%,currentColor 64% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:amText 4s cubic-bezier(.45,0,.2,1) 0s infinite}' +
+    '.am-word.am-sweep{display:inline-block;background:linear-gradient(100deg,var(--amc,#111) 0 36%,#A8822E 44%,#E9C76B 50%,#A8822E 56%,var(--amc,#111) 64% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:amText 4s cubic-bezier(.45,0,.2,1) 0s infinite}' +
     '@keyframes amUp{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}' +
     '@keyframes amText{0%{background-position:100% 0}38%,100%{background-position:0 0}}' +
     
-    '@media (prefers-reduced-motion:reduce){.am-mark,.am-blue,.am-gold,.am-shine,.am-word i,.am-word.am-sweep{animation:none!important}}';
+    /* wordmark colour cycle: logo ke 3 rang — black → gold → blue, har ~2.5 sec */
+    '@property --amc{syntax:"<color>";inherits:true;initial-value:#111111}' +
+    '.brand,.lbrand{animation:amCol 7.5s ease-in-out infinite}' +
+    '.brand b,.lbrand b{color:var(--amc,#111)!important}' +
+    '.am-word i{color:var(--amc,#111)!important}' +
+    '@keyframes amCol{0%,26%{--amc:#111111}33%,59%{--amc:#B8903A}66%,92%{--amc:#0D3E8C}100%{--amc:#111111}}' +
+    '@media (prefers-reduced-motion:reduce){.am-mark,.am-blue,.am-gold,.am-shine,.am-word i,.am-word.am-sweep,.brand,.lbrand{animation:none!important}}';
 
   function wrapWord(b) {
     if (!b || b.dataset.am) return;
