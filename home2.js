@@ -1,5 +1,6 @@
-/* home2.js — PREVIEW ONLY: fresh Blinkit-style home screen.
-   Loaded only by preview/index.html. Presentation only: it re-uses the app's own
+/* home2.js — fresh Blinkit-style home screen (live Dec 16 2026).
+   Loaded by one line after pastel.js in index.html; remove that line to get the old home back.
+   Follows pastel.js weeks: pastel tiles in pastel weeks, white tiles in white weeks. Presentation only: it re-uses the app's own
    P, CATS, IMG, openSheet, quickAdd, selectCat (via the existing tiles) and never
    changes prices, stock, cart or the WhatsApp order.
    On the home screen it hides the offer slider, the big live-stock card and the old
@@ -18,7 +19,9 @@
     [/cabinet|zinc handle/i, '#FAEFE6'], [/main door/i, '#F3F0E6'], [/sofa/i, '#F5EEF1'],
     [/knob/i, '#EEF3F5'], [/bath|access/i, '#EAF4F3'], [/alumin|profile/i, '#F2F2EC']];
   var FALL = ['#ECF4EC', '#FAEFE6', '#F1EEF8', '#EAF2FA', '#F5EEF1', '#EAF4F3'], cc = {}, fn = 0;
-  function col(c) { c = c || ''; if (cc[c]) return cc[c]; for (var i = 0; i < MAP.length; i++) if (MAP[i][0].test(c)) return cc[c] = MAP[i][1]; return cc[c] = FALL[(fn++) % FALL.length]; }
+  var start = Date.UTC(2026, 11, 13, 18, 30), wk = Math.floor((Date.now() - start) / (7 * 864e5));
+  var WHITE = ((wk % 2) + 2) % 2 !== 0; /* same Monday switch as pastel.js */
+  function col(c) { if (WHITE) return '#FFFFFF'; c = c || ''; if (cc[c]) return cc[c]; for (var i = 0; i < MAP.length; i++) if (MAP[i][0].test(c)) return cc[c] = MAP[i][1]; return cc[c] = FALL[(fn++) % FALL.length]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function im(code) { try { return IMG[code] || code + '.jpg'; } catch (e) { return code + '.jpg'; } }
   function rs(n) { try { return '₹' + Number(n).toLocaleString('en-IN'); } catch (e) { return '₹' + n; } }
@@ -42,7 +45,7 @@
     '.h2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin-bottom:24px}' +
     '@media(min-width:620px){.h2-grid{grid-template-columns:repeat(5,1fr)}}' +
     '.h2-t{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center;position:relative}' +
-    '.h2-ti{background:var(--pst);border-radius:18px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
+    '.h2-ti{background:var(--pst);border:1px solid #EFE8DA;border-radius:18px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
     '.h2-ti img{max-width:80%!important;max-height:80%!important;width:auto!important;height:auto!important;object-fit:contain;mix-blend-mode:multiply;border-radius:12px}' +
     '.h2-tn{font-size:12.5px;font-weight:700;margin-top:7px;line-height:1.2}' +
     '.h2-to{position:absolute;top:7px;left:7px;background:#1C1A16;color:#F2D98A;font-size:9px;font-weight:800;padding:3px 6px;border-radius:6px;letter-spacing:.04em}' +
