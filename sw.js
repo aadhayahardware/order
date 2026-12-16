@@ -4,7 +4,7 @@
 // ?v= wali files (js/css/photo/video): phone me ek baar aayi to dobara download nahi — naya version = naya ?v=.
 // Bina ?v= wali js/css: phone ki copy turant, peeche se update.
 // Supabase (stock/rate) ko yeh CHHOOTA NAHI — woh hamesha live aata hai.
-const VER = 'aad-v5';
+const VER = 'aad-v6';
 const IMG_CACHE = VER + '-img';
 const CORE_CACHE = VER + '-core';
 const ASSET_CACHE = VER + '-asset';
@@ -34,8 +34,10 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;            // Supabase, Google etc. — untouched
   if (req.headers.has('range')) return;                  // video seeking — browser handles
 
-  // Page: stale-while-revalidate (instant open)
+  // Page: stale-while-revalidate (instant open) — only the app's own home page.
+  // Other pages (e.g. /preview/) always come from the network and are never saved as the home copy.
   if (req.mode === 'navigate') {
+    if (url.pathname !== '/' && url.pathname !== '/index.html') return;
     const net = fresh(req, CORE_CACHE, '/');
     e.waitUntil(net.catch(() => {}));
     e.respondWith(
