@@ -29,21 +29,19 @@
     '.w-nm{font-size:13px;font-weight:800;line-height:1.2;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .35s}' +
     '.w-mt{font-size:10px;font-weight:700;margin-top:auto;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .35s}' +
     '.w-st{flex:0 0 78px;position:relative}' +
-    '.w-st img{position:absolute;left:4px;right:4px;top:12px;bottom:18px;width:70px!important;height:82px!important;max-width:none!important;object-fit:contain;opacity:0;transition:opacity .45s;will-change:transform}' +
+    '.w-st img{position:absolute;left:4px;right:4px;top:12px;bottom:18px;width:70px!important;height:82px!important;max-width:none!important;object-fit:contain;opacity:0;transition:opacity .8s ease;will-change:transform,opacity;transform-origin:50% 60%;animation:wang 8s ease-in-out infinite;animation-play-state:paused}' +
     '.w-st img.on{opacity:1}' +
     '.w-fl{position:absolute;left:10px;right:8px;bottom:9px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.22),transparent);z-index:0}' +
     /* angle motion: front → left 3/4 → top tilt → right 3/4 → close-up → front */
-    '@keyframes wang{0%{transform:perspective(420px) rotateY(0) rotateX(0) scale(1)}18%{transform:perspective(420px) rotateY(-38deg) rotateX(6deg) scale(.96)}36%{transform:perspective(420px) rotateY(-8deg) rotateX(24deg) scale(1.02)}54%{transform:perspective(420px) rotateY(38deg) rotateX(4deg) scale(.96)}74%{transform:perspective(420px) rotateY(10deg) rotateX(-6deg) scale(1.22)}100%{transform:perspective(420px) rotateY(0) rotateX(0) scale(1)}}' +
-    '@keyframes wspin{0%{transform:perspective(420px) rotateY(-55deg) scale(.95)}50%{transform:perspective(420px) rotateY(55deg) scale(1.05)}100%{transform:perspective(420px) rotateY(-55deg) scale(.95)}}' +
-    '@keyframes wflip{0%{transform:perspective(420px) rotateY(-90deg) scale(.8);opacity:0}100%{transform:perspective(420px) rotateY(0) scale(1);opacity:1}}' +
+    '@keyframes wang{0%,100%{transform:none}20%{transform:scaleX(.82) skewY(-4deg)}40%{transform:scaleY(.94) skewX(5deg)}60%{transform:scaleX(.82) skewY(4deg)}80%{transform:scale(1.12)}}' +
+    '@keyframes wspin{0%,50%,100%{transform:none}25%{transform:scaleX(.74) skewY(-5deg)}75%{transform:scaleX(.74) skewY(5deg)}}' +
     '@keyframes wglint{0%,62%{transform:translateX(-120%) skewX(-18deg)}82%,100%{transform:translateX(220%) skewX(-18deg)}}' +
     '@keyframes wpulse{50%{box-shadow:0 0 0 6px rgba(34,164,93,.06)}}' +
-    '#h2w.w-go .w-st img.on{animation:wang 6.4s ease-in-out infinite}' +
-    '#h2w.w-go .w-new .w-st img.on{animation:wspin 6.4s ease-in-out infinite}' +
-    '#h2w.w-go .w-st img.in{animation:wflip .55s ease-out}' +
+    '.w-new .w-st img{animation-name:wspin}' +
+    '#h2w.w-go .w-st img,#h2w.w-go .w-gl:after,#h2w.w-go .w-pg b.on:after{animation-play-state:running}' +
+    '#h2w .w-pg b.on:after{animation-play-state:paused}' +
     '.w-gl{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;border-radius:inherit}' +
-    '.w-gl:after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-18deg)}' +
-    '#h2w.w-go .w-gl:after{animation:wglint 4.2s ease-in-out infinite}' +
+    '.w-gl:after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-18deg);animation:wglint 5s ease-in-out infinite;animation-play-state:paused}' +
     /* New launch: ivory showroom with gold spotlight + turntable */
     '.w-new{background:radial-gradient(110px 95px at 80% 34%,#FFFDF6 0%,#FBF1D6 55%,#F1DFB2 100%);border-color:#EAD9AE}' +
     '.w-new .w-tg{color:#A8801F}.w-new .w-mt{color:#8A6A1C;opacity:1}' +
@@ -61,7 +59,7 @@
     '.w-of .w-tg{color:#B4532A}.w-of .w-nm small{font-size:12px;font-weight:800;letter-spacing:.04em}.w-of .w-nm{font-size:24px;color:#1C1A16;letter-spacing:-.02em;white-space:nowrap}.w-of .w-mt{color:#7A4A2E;opacity:1}' +
     '.w-pg{display:flex;gap:3px;margin-top:6px;height:2px}' +
     '.w-pg b{flex:0 0 14px;height:2px;border-radius:2px;background:rgba(0,0,0,.12);overflow:hidden;position:relative}' +
-    '.w-pg b.on:after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:left;animation:wbar 3.2s linear forwards}' +
+    '.w-pg b.on:after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:left;animation:wbar 4s linear forwards}' +
     '.w-pg b.dn{background:currentColor;opacity:.55}' +
     '@keyframes wbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}' +
     '.w-360{position:absolute;bottom:7px;right:8px;z-index:4;font-size:8.5px;font-weight:800;letter-spacing:.06em;padding:2px 5px;border-radius:6px;background:rgba(255,255,255,.75);color:#8A6A1C;border:1px solid rgba(184,150,58,.35)}' +
@@ -97,16 +95,17 @@
       dots(i);
       var s = list[i % list.length], nx = imgs[1 - a];
       nx.onload = function () {
-        imgs[a].classList.remove('on', 'in'); nx.classList.add('on', 'in'); a = 1 - a;
-        setTimeout(function () { nx.classList.remove('in'); }, 600);
+        var go = function () { imgs[a].classList.remove('on'); nx.classList.add('on'); a = 1 - a; };
+        if (nx.decode) nx.decode().then(go, go); else go();
       };
       nx.onerror = function () { if (s.alt && nx.src.indexOf(s.alt) < 0) { nx.src = s.alt; return; } if (list.length > 1) { list.splice(i % list.length, 1); show(i); } };
       nx.src = s.src;
       el.setAttribute('data-code', s.p.code);
       if (text) text(s.p, nm, mt);
     }
+    if (!RM) list.forEach(function (x) { var p = new Image(); p.decoding = 'async'; p.src = x.src; });
     show(0);
-    if (list.length > 1 && !RM) timers.push(setInterval(function () { if (box && box.classList.contains('w-go')) show(++k); }, 3200));
+    if (list.length > 1 && !RM) timers.push(setInterval(function () { if (box && box.classList.contains('w-go')) show(++k); }, 4000));
   }
   function liveText() {
     function n(id) { var e = document.getElementById(id); return e && e.getAttribute('aria-label'); }
