@@ -1,11 +1,12 @@
 // AADHAYA order app service worker — v2 (Nov 2026: speed)
+// v11 (17 Dec 2026): set.js (पूरा सेट) live — new VER so phones load it.
 // v8 (16 Dec 2026): product photos sharpened (Real-ESRGAN) — new VER clears old photo cache on phones.
 // Page:        turant phone ki copy dikhao, peeche se naya version laao (agli baar khulne par naya dikhega).
 //              Agar phone me copy nahi hai to network se.
 // ?v= wali files (js/css/photo/video): phone me ek baar aayi to dobara download nahi — naya version = naya ?v=.
 // Bina ?v= wali js/css: phone ki copy turant, peeche se update.
 // Supabase (stock/rate) ko yeh CHHOOTA NAHI — woh hamesha live aata hai.
-const VER = 'aad-v10';
+const VER = 'aad-v11';
 const IMG_CACHE = VER + '-img';
 const CORE_CACHE = VER + '-core';
 const ASSET_CACHE = VER + '-asset';
