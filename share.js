@@ -1,0 +1,291 @@
+/* AADHAYA — Owner Share (share.js) v1  (20 Dec 2026, Yatin ke kehne par)
+   Sirf Yatin ke phone par: product page aur "Your Order" me "Share" button.
+   Do tarah:
+     Supplier  = order form jaisa — item code, naam, finish, size, qty. Rate NAHI.
+     Customer  = wahi items + sale rate (app ka hi rate, 50% off wale par off ke baad ka).
+   Photo + message WhatsApp share se jaata hai (khud se kuch nahi bhejta — aap contact chunte ho).
+   Message hamesha copy bhi ho jaata hai, taaki caption na aaye to paste kar sakein.
+
+   Kaun dekhega: koi login nahi hai app me, isliye ek private link se phone "owner" banta hai:
+     order.aadhayahardware.com/?owner=<code>   (ek baar kholo, phone yaad rakhta hai)
+     ?owner=off  → is phone se hata do.
+   Code me sirf uska hash hai, asli code nahi — dealer ko button kabhi nahi dikhta.
+   Hatana ho to: index.html se iski <script> line hata dijiye. */
+(function () {
+"use strict";
+var HASH = "cce55573cc81bd71e0fc4575da5445a8acc51cfdfbee2bf2bac3e5fe96d82249";
+var LS = "aad_own";
+var G = "#C8A84A";
+
+function isOwner() { try { return localStorage.getItem(LS) === HASH; } catch (e) { return false; } }
+
+/* ---------- owner unlock via ?owner= ---------- */
+function sha(s) {
+  if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve("");
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function (b) {
+    return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+  });
+}
+function cleanUrl() {
+  try { var u = new URL(location.href); u.searchParams.delete("owner"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
+}
+(function unlock() {
+  var v = null;
+  try { v = new URL(location.href).searchParams.get("owner"); } catch (e) {}
+  if (v === null) return;
+  if (v === "off") { try { localStorage.removeItem(LS); } catch (e) {} cleanUrl(); say("Share button is phone se hata diya"); return; }
+  sha(v).then(function (h) {
+    if (h === HASH) { try { localStorage.setItem(LS, HASH); } catch (e) {} say("✓ Owner share chalu — product kholo, upar Share dikhega"); mount(); }
+    cleanUrl();
+  });
+})();
+function say(m) { setTimeout(function () { try { toast(m); } catch (e) {} }, 900); }
+
+/* ---------- helpers (app ke globals: P, cur, selSize, selFin, qty, cart, IMG, offPrice, isEnq, uq, rowMatchesFin) ---------- */
+function prod(code) { for (var i = 0; i < P.length; i++) if (P[i].code === code) return P[i]; return null; }
+function unitIsSet(p) { try { return uq(2, p).indexOf("set") > -1; } catch (e) { return false; } }
+function u(n, p) { try { return uq(n, p); } catch (e) { return n + " pcs"; } }
+function per(p) { return unitIsSet(p) ? "set" : "pc"; }
+function rs(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+/* app ke unitPriceOrig() jaisa hi, par kisi bhi product/size/finish ke liye */
+function rateOf(p, size, fin) {
+  try {
+    if (isEnq(p)) return 0;
+    var rows = p.priceRows || [], o = 0;
+    if (!rows.length) return 0;
+    if (size) {
+      var sr = rows.filter(function (r) { return r.label.indexOf(size) > -1; });
+      if (sr.length > 1 && fin) { var fm = sr.filter(function (r) { return rowMatchesFin(r.label, fin); }); if (fm.length) o = fm[0].price; }
+      if (!o && sr.length) o = sr[0].price;
+    }
+    if (!o && fin) { var m = rows.filter(function (r) { return rowMatchesFin(r.label, fin); }); if (m.length) o = m[0].price; }
+    if (!o) return 0;
+    return offPrice(p, o);
+  } catch (e) { return 0; }
+}
+
+/* ---------- state ---------- */
+var S = { mode: "sup", lines: [], note: "", files: [], from: "" };
+
+function lineFor(p, size, fin, q) {
+  if (!size && (p.sizes || []).length) size = p.sizes[0];
+  if (!fin && (p.finishes || []).length) fin = p.finishes[0];
+  return { code: p.code, size: size || "", fin: fin || "", qty: q || "", rate: rateOf(p, size, fin) || "" };
+}
+
+/* ---------- message ---------- */
+function msg() {
+  var out = [], tq = 0, tq2 = 0, tot = 0, allRate = true, sup = S.mode === "sup";
+  if (S.note.trim()) out.push(S.note.trim(), "");
+  out.push(sup ? "*ORDER — AADHAYA*" : "*AADHAYA Hardware*");
+  out.push("");
+  S.lines.forEach(function (l, i) {
+    var p = prod(l.code); if (!p) return;
+    var q = Number(l.qty) || 0, r = Number(l.rate) || 0;
+    var v = [l.fin, l.size].filter(Boolean).join(" · ");
+    out.push((i + 1) + ". " + p.code + " " + p.name);
+    if (sup) {
+      out.push("   " + (v ? v + " — " : "") + (q ? "Qty: " + u(q, p) : "Qty: __"));
+    } else {
+      var t = r ? rs(r) + "/" + per(p) : (q ? u(q, p) + " — " : "") + "Rate: call karein";
+      if (r && q) { t = u(q, p) + " × " + rs(r) + " = " + rs(q * r); tot += q * r; }
+      else if (!r) allRate = false;
+      out.push("   " + (v ? v + " — " : "") + t);
+    }
+    if (q) { if (unitIsSet(p)) tq2 += q; else tq += q; }
+  });
+  var tqs = [tq2 ? tq2 + (tq2 == 1 ? " set" : " sets") : "", tq ? tq + " pcs" : ""].filter(Boolean).join(" + ");
+  if (S.lines.length > 1 && tqs) { out.push(""); out.push("Total qty: " + tqs); }
+  if (!sup && tot && S.lines.length > 1 && allRate) out.push("Total: " + rs(tot));
+  return out.join("\n");
+}
+
+/* ---------- photos (panel khulte hi taiyaar, taaki Share dabate hi chale) ---------- */
+function loadFiles() {
+  S.files = [];
+  var codes = [];
+  S.lines.forEach(function (l) { if (codes.indexOf(l.code) < 0) codes.push(l.code); });
+  codes.slice(0, 10).forEach(function (c) {
+    var src = IMG[c];
+    fetch(src).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+      if (!b) return;
+      try { S.files.push(new File([b], c + ".jpg", { type: b.type || "image/jpeg" })); } catch (e) {}
+    }).catch(function () {});
+  });
+}
+
+/* ---------- UI ---------- */
+var css =
+"#osh-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;display:none}" +
+"#osh{position:fixed;left:0;right:0;bottom:0;max-height:92vh;background:#fff;color:#111;z-index:9999;border-radius:20px 20px 0 0;display:none;flex-direction:column;font-family:inherit;box-shadow:0 -10px 40px rgba(0,0,0,.25)}" +
+"#osh.on,#osh-bg.on{display:flex}#osh-bg.on{display:block}" +
+"#osh .oh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid #eee}" +
+"#osh .oh b{font-size:15px;letter-spacing:.3px}#osh .ox{font-size:20px;padding:2px 8px;cursor:pointer;color:#666}" +
+"#osh .ob{overflow:auto;padding:12px 16px;flex:1}" +
+"#osh .tg{display:flex;background:#f3f1ea;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}" +
+"#osh .tg div{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:600;color:#555;cursor:pointer}" +
+"#osh .tg div.on{background:#111;color:#fff}" +
+"#osh .ln{border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}" +
+"#osh .ln img{width:46px;height:46px;object-fit:cover;border-radius:8px;background:#f6f6f6;flex:none}" +
+"#osh .lc{flex:1;min-width:0}#osh .lt{font-size:12.5px;font-weight:600;margin-bottom:6px}" +
+"#osh .lr{display:flex;gap:6px;flex-wrap:wrap}" +
+"#osh select,#osh input,#osh textarea{font:inherit;font-size:13px;border:1px solid #ddd;border-radius:8px;padding:7px 8px;background:#fff;color:#111;min-width:0}" +
+"#osh select{flex:1 1 90px}#osh input.q{width:70px}#osh input.r{width:80px}" +
+"#osh .ld{color:#b00;font-size:18px;padding:0 4px;cursor:pointer;line-height:30px}" +
+"#osh .add{font-size:12.5px;color:#8a6d1c;font-weight:600;cursor:pointer;padding:4px 0 10px}" +
+"#osh textarea{width:100%;box-sizing:border-box;resize:vertical}" +
+"#osh .pv{white-space:pre-wrap;background:#f7f7f2;border-radius:10px;padding:10px;font-size:12px;line-height:1.45;margin-top:10px;color:#333}" +
+"#osh .lb{font-size:10.5px;letter-spacing:1px;color:#888;margin:10px 0 5px;font-weight:600}" +
+"#osh .of{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #eee;display:flex;gap:8px}" +
+"#osh .of button{flex:1;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}" +
+"#osh .go{background:#25D366;color:#fff}#osh .cp{background:#f3f1ea;color:#111;flex:0 0 auto!important;padding:13px 16px!important}" +
+".osh-btn{border:1px solid " + G + ";color:#7a5f17;background:#fffaf0;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;margin-left:auto;margin-right:8px;white-space:nowrap;font-family:inherit}";
+
+function el(h) { var d = document.createElement("div"); d.innerHTML = h; return d.firstChild; }
+
+function build() {
+  if (document.getElementById("osh")) return;
+  var st = document.createElement("style"); st.id = "oshCss"; st.textContent = css; document.head.appendChild(st);
+  document.body.appendChild(el('<div id="osh-bg"></div>'));
+  document.body.appendChild(el(
+    '<div id="osh" role="dialog" aria-label="Share">' +
+    '<div class="oh"><b>Share on WhatsApp</b><span class="ox">✕</span></div>' +
+    '<div class="ob">' +
+    '<div class="tg"><div data-m="sup">Supplier ko order</div><div data-m="cus">Customer ko rate</div></div>' +
+    '<div id="oshL"></div><div class="add" id="oshAdd">+ Aur size / finish</div>' +
+    '<div class="lb">APNA MESSAGE (optional)</div><textarea id="oshN" rows="2" placeholder="Jaise: Bhai ye maal jaldi bhejna"></textarea>' +
+    '<div class="lb">JAAYEGA</div><div class="pv" id="oshP"></div>' +
+    '</div>' +
+    '<div class="of"><button class="cp" id="oshC">Copy</button><button class="go" id="oshG">WhatsApp par bhejo</button></div>' +
+    '</div>'));
+  document.getElementById("osh-bg").onclick = close;
+  document.querySelector("#osh .ox").onclick = close;
+  [].forEach.call(document.querySelectorAll("#osh .tg div"), function (d) {
+    d.onclick = function () { S.mode = d.getAttribute("data-m"); draw(); };
+  });
+  document.getElementById("oshN").oninput = function () { S.note = this.value; pv(); };
+  document.getElementById("oshAdd").onclick = function () {
+    var last = S.lines[S.lines.length - 1]; if (!last) return;
+    var p = prod(last.code);
+    S.lines.push(lineFor(p, last.size, last.fin, ""));
+    draw();
+  };
+  document.getElementById("oshC").onclick = function () { copy(msg()); try { toast("Message copy ho gaya"); } catch (e) {} };
+  document.getElementById("oshG").onclick = send;
+}
+
+function opts(list, v) {
+  return list.map(function (x) { return '<option' + (x === v ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("");
+}
+
+function draw() {
+  [].forEach.call(document.querySelectorAll("#osh .tg div"), function (d) { d.classList.toggle("on", d.getAttribute("data-m") === S.mode); });
+  var sup = S.mode === "sup", h = "";
+  S.lines.forEach(function (l, i) {
+    var p = prod(l.code); if (!p) return;
+    var sz = (p.sizes || []).length ? '<select data-i="' + i + '" data-k="size">' + opts(p.sizes, l.size) + "</select>" : "";
+    var fn = (p.finishes || []).length ? '<select data-i="' + i + '" data-k="fin">' + opts(p.finishes, l.fin) + "</select>" : "";
+    var q = '<input class="q" type="number" inputmode="numeric" min="0" placeholder="Qty" data-i="' + i + '" data-k="qty" value="' + esc(l.qty) + '">';
+    var r = sup ? "" : '<input class="r" type="number" inputmode="decimal" min="0" placeholder="Rate ₹" data-i="' + i + '" data-k="rate" value="' + esc(l.rate) + '">';
+    h += '<div class="ln"><img src="' + esc(IMG[p.code]) + '" alt=""><div class="lc"><div class="lt">' + esc(p.code) + " · " + esc(p.name) + "</div>" +
+      '<div class="lr">' + fn + sz + q + r + "</div></div>" +
+      (S.lines.length > 1 ? '<span class="ld" data-del="' + i + '">✕</span>' : "") + "</div>";
+  });
+  var L = document.getElementById("oshL"); L.innerHTML = h;
+  [].forEach.call(L.querySelectorAll("select,input"), function (x) {
+    var ev = x.tagName === "SELECT" ? "change" : "input";
+    x.addEventListener(ev, function () {
+      var l = S.lines[+x.getAttribute("data-i")], k = x.getAttribute("data-k");
+      l[k] = x.value;
+      if (k === "size" || k === "fin") { l.rate = rateOf(prod(l.code), l.size, l.fin) || ""; draw(); return; }
+      pv();
+    });
+  });
+  [].forEach.call(L.querySelectorAll("[data-del]"), function (x) {
+    x.onclick = function () { S.lines.splice(+x.getAttribute("data-del"), 1); draw(); };
+  });
+  document.getElementById("oshAdd").style.display = S.from === "item" ? "" : "none";
+  document.getElementById("oshN").value = S.note;
+  pv();
+}
+function pv() { document.getElementById("oshP").textContent = msg(); }
+
+function open(lines, from) {
+  build();
+  S.lines = lines; S.from = from; S.note = "";
+  draw(); loadFiles();
+  document.getElementById("osh").classList.add("on");
+  document.getElementById("osh-bg").classList.add("on");
+}
+function close() {
+  var o = document.getElementById("osh"); if (o) o.classList.remove("on");
+  var b = document.getElementById("osh-bg"); if (b) b.classList.remove("on");
+}
+
+function copy(t) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () {}); return; } } catch (e) {}
+  try { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } catch (e) {}
+}
+
+function send() {
+  var t = msg();
+  copy(t); /* backup: caption na aaye to paste */
+  var files = S.files.slice();
+  var data = { text: t };
+  if (files.length) data.files = files;
+  var can = false;
+  try { can = !!(navigator.share && (!files.length || (navigator.canShare && navigator.canShare({ files: files })))); } catch (e) {}
+  if (can) {
+    navigator.share(data).then(function () { close(); }).catch(function (e) {
+      if (e && e.name === "AbortError") return;
+      wa(t);
+    });
+    try { toast("Message copy bhi hai — caption na aaye to paste kar dena"); } catch (e) {}
+    return;
+  }
+  wa(t);
+}
+function wa(t) {
+  try { toast("Photo nahi ja saki — sirf message khul raha hai"); } catch (e) {}
+  location.href = "https://wa.me/?text=" + encodeURIComponent(t);
+}
+
+/* ---------- buttons ---------- */
+function fromSheet() {
+  if (typeof cur === "undefined" || !cur) return;
+  var q = 0; try { q = qty; } catch (e) {}
+  var s = null, f = null; try { s = selSize; f = selFin; } catch (e) {}
+  open([lineFor(cur, s, f, q > 1 ? q : "")], "item");
+}
+function fromCart() {
+  var c = []; try { c = cart || []; } catch (e) {}
+  if (!c.length) { try { toast("Order khaali hai"); } catch (e) {} return; }
+  var lines = c.map(function (it) {
+    var p = prod(it.code); if (!p) return null;
+    var l = lineFor(p, it.size, it.finish, it.qty);
+    if (it.price) l.rate = it.price;
+    return l;
+  }).filter(Boolean);
+  open(lines, "cart");
+}
+
+function addBtn(sheetId, fn) {
+  var top = document.querySelector("#" + sheetId + " .sh-top");
+  if (!top || top.querySelector(".osh-btn")) return;
+  var b = document.createElement("button");
+  b.className = "osh-btn"; b.type = "button"; b.textContent = "📤 Share";
+  b.onclick = function (e) { e.stopPropagation(); fn(); };
+  var x = top.querySelector(".x");
+  if (x) top.insertBefore(b, x); else top.appendChild(b);
+}
+
+function mount() {
+  if (!isOwner()) return;
+  addBtn("sheet", fromSheet);
+  addBtn("cartSheet", fromCart);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+window.addEventListener("load", mount);
+})();
