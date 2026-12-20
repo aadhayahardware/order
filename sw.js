@@ -1,4 +1,5 @@
 // AADHAYA order app service worker — v2 (Nov 2026: speed)
+// v15 (20 Dec 2026): cleanup — old previews, hidden offer slider (offers/livestock/poster + launch videos) removed; page network-first.
 // v14 (20 Dec 2026): swap.js (2-photo auto swap) + catbg.js (range colour page background) live.
 // v13 (20 Dec 2026): home3.js (Blinkit-style home) live — new VER so phones load it.
 // v12 (18 Dec 2026): zoom.js (photo zoom) live — new VER so phones load it.
@@ -9,7 +10,7 @@
 // ?v= wali files (js/css/photo/video): phone me ek baar aayi to dobara download nahi — naya version = naya ?v=.
 // Bina ?v= wali js/css: phone ki copy turant, peeche se update.
 // Supabase (stock/rate) ko yeh CHHOOTA NAHI — woh hamesha live aata hai.
-const VER = 'aad-v14';
+const VER = 'aad-v15';
 const IMG_CACHE = VER + '-img';
 const CORE_CACHE = VER + '-core';
 const ASSET_CACHE = VER + '-asset';
@@ -40,18 +41,20 @@ self.addEventListener('fetch', e => {
   if (req.headers.has('range')) return;                  // video seeking — browser handles
 
   // Page: stale-while-revalidate (instant open) — only the app's own home page.
-  // Other pages (e.g. /preview/) always come from the network and are never saved as the home copy.
+  // Other pages always come from the network and are never saved as the home copy.
   if (req.mode === 'navigate') {
     if (url.pathname !== '/' && url.pathname !== '/index.html') return;
+    // Dec 20 2026: network first (so a new version shows on the FIRST open, no old-look flash),
+    // phone copy only if the network is slow (>2.5 s) or offline.
     const net = fresh(req, CORE_CACHE, '/');
     e.waitUntil(net.catch(() => {}));
-    e.respondWith(
-      caches.match('/').then(hit => {
-        if (!hit) return net.catch(() => caches.match('/'));
-        // test / force links (?intro=1, ?p=...) still open instantly from cache
-        return hit;
-      })
-    );
+    e.respondWith(new Promise(resolve => {
+      let done = false;
+      const useCache = () => caches.match('/').then(hit => { if (!done && hit) { done = true; resolve(hit); } });
+      const t = setTimeout(useCache, 2500);
+      net.then(res => { if (!done && res && res.ok) { done = true; clearTimeout(t); resolve(res); } else useCache().then(() => { if (!done) { done = true; resolve(res); } }); })
+         .catch(() => useCache().then(() => { if (!done) { done = true; resolve(Response.error()); } }));
+    }));
     return;
   }
 

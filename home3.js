@@ -240,7 +240,7 @@
     });
   }
 
-  function run() { try { header(); body(); } catch (e) {} }
+  function run() { try { header(); body(); } catch (e) {} if (document.querySelector('#h3a')) document.documentElement.classList.add('h3ok'); }
   var tm;
   new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(run, 90); })
     .observe(document.body, { childList: true, subtree: true });

@@ -20,7 +20,7 @@
     [/knob/i, '#EEF3F5'], [/bath|access/i, '#EAF4F3'], [/alumin|profile/i, '#F2F2EC']];
   var FALL = ['#ECF4EC', '#FAEFE6', '#F1EEF8', '#EAF2FA', '#F5EEF1', '#EAF4F3'], cc = {}, fn = 0;
   var start = Date.UTC(2026, 11, 13, 18, 30), wk = Math.floor((Date.now() - start) / (7 * 864e5));
-  var WHITE = ((wk % 2) + 2) % 2 !== 0; /* same Monday switch as pastel.js */
+  var WHITE = false; /* Monday switch removed Dec 20 2026 — always pastel, like pastel.js */
   function col(c) { if (WHITE) return '#FFFFFF'; c = c || ''; if (cc[c]) return cc[c]; for (var i = 0; i < MAP.length; i++) if (MAP[i][0].test(c)) return cc[c] = MAP[i][1]; return cc[c] = FALL[(fn++) % FALL.length]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function im(code) { try { return IMG[code] || code + '.jpg'; } catch (e) { return code + '.jpg'; } }

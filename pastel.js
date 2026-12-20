@@ -1,10 +1,7 @@
 /* pastel.js – Blinkit-style soft pastel tile behind each product, per category.
-   Alternates every Monday (IST): week of Mon 14 Dec 2026 = pastel, next week = normal white, and so on.
+   Always pastel (Dec 20 2026: Monday pastel/white switch removed at his ask).
    Remove the <script src="pastel.js"> line in index.html to switch off. */
 (function(){
-  var start=Date.UTC(2026,11,13,18,30); // Mon 14 Dec 2026 00:00 IST
-  var wk=Math.floor((Date.now()-start)/(7*864e5));
-  if(((wk%2)+2)%2!==0) return; // white week
   var MAP=[[/concealed/i,'#ECF4EC'],[/zinc mortise|mortise/i,'#F1EEF8'],[/kadi/i,'#EAF2FA'],
            [/cabinet|zinc handle/i,'#FAEFE6'],[/main door/i,'#F3F0E6'],[/sofa/i,'#F5EEF1'],
            [/knob/i,'#EEF3F5'],[/bath|access/i,'#EAF4F3'],[/alumin|profile/i,'#F2F2EC']];
