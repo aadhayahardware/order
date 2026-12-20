@@ -1,4 +1,4 @@
-/* AADHAYA — Owner Share (share.js) v1  (20 Dec 2026, Yatin ke kehne par)
+/* AADHAYA — Owner Share (share.js) v2 — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
    Sirf Yatin ke phone par: product page aur "Your Order" me "Share" button.
    Do tarah:
      Supplier  = order form jaisa — item code, naam, finish, size, qty. Rate NAHI.
@@ -35,7 +35,7 @@ function cleanUrl() {
   if (v === null) return;
   if (v === "off") { try { localStorage.removeItem(LS); } catch (e) {} cleanUrl(); say("Share button is phone se hata diya"); return; }
   sha(v).then(function (h) {
-    if (h === HASH) { try { localStorage.setItem(LS, HASH); } catch (e) {} say("✓ Owner share chalu — product kholo, upar Share dikhega"); mount(); }
+    if (h === HASH) { try { localStorage.setItem(LS, HASH); } catch (e) {} say("✓ Owner share chalu — product kholo, neeche 📤 Share dikhega"); mount(); }
     cleanUrl();
   });
 })();
@@ -141,7 +141,7 @@ var css =
 "#osh .of{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #eee;display:flex;gap:8px}" +
 "#osh .of button{flex:1;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}" +
 "#osh .go{background:#25D366;color:#fff}#osh .cp{background:#f3f1ea;color:#111;flex:0 0 auto!important;padding:13px 16px!important}" +
-".osh-btn{border:1px solid " + G + ";color:#7a5f17;background:#fffaf0;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;margin-left:auto;margin-right:8px;white-space:nowrap;font-family:inherit}";
+".osh-btn{flex:0 0 auto!important;border:2px solid #25D366;color:#128C4A;background:#fff;border-radius:13px;padding:0 16px;min-height:52px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;display:flex;align-items:center;gap:6px}";
 
 function el(h) { var d = document.createElement("div"); d.innerHTML = h; return d.firstChild; }
 
@@ -272,14 +272,40 @@ function fromCart() {
 }
 
 function addBtn(sheetId, fn) {
-  var top = document.querySelector("#" + sheetId + " .sh-top");
-  if (!top || top.querySelector(".osh-btn")) return;
+  var bar = document.querySelector("#" + sheetId + " .sh-cta");
+  if (!bar || bar.querySelector(".osh-btn")) return;
+  if (!document.getElementById("oshCss2")) { var st = document.createElement("style"); st.id = "oshCss2"; st.textContent = css; document.head.appendChild(st); }
   var b = document.createElement("button");
   b.className = "osh-btn"; b.type = "button"; b.textContent = "📤 Share";
-  b.onclick = function (e) { e.stopPropagation(); fn(); };
-  var x = top.querySelector(".x");
-  if (x) top.insertBefore(b, x); else top.appendChild(b);
+  b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); };
+  bar.insertBefore(b, bar.firstChild);
 }
+
+/* App ke andar se owner chalu: upar AADHAYA logo par 2 second ungli rakho → code daalo.
+   (Link kisi aur browser me khula ho to bhi yahin se chalu ho jaata hai.) */
+(function hold() {
+  var tm = null, fired = false;
+  function down(e) {
+    if (!e.target.closest || !e.target.closest(".hdrlogo")) return;
+    fired = false; clearTimeout(tm);
+    tm = setTimeout(function () {
+      fired = true;
+      if (isOwner()) { try { toast("Owner share chalu hai — product kholo, neeche 📤 Share"); } catch (x) {} return; }
+      var c = window.prompt("Owner code");
+      if (!c) return;
+      sha(c.trim()).then(function (h) {
+        if (h === HASH) { try { localStorage.setItem(LS, HASH); } catch (x) {} try { toast("✓ Owner share chalu"); } catch (x) {} mount(); }
+        else { try { toast("Code galat hai"); } catch (x) {} }
+      });
+    }, 2000);
+  }
+  function up() { clearTimeout(tm); }
+  document.addEventListener("pointerdown", down, true);
+  document.addEventListener("pointerup", up, true);
+  document.addEventListener("pointercancel", up, true);
+  document.addEventListener("click", function (e) { if (fired && e.target.closest && e.target.closest(".hdrlogo")) { e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+  document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".hdrlogo")) e.preventDefault(); }, true);
+})();
 
 function mount() {
   if (!isOwner()) return;
