@@ -1,7 +1,7 @@
 /* home3.js — quick-commerce style home (PREVIEW only, Dec 20 2026).
    Loaded by one line after zoom.js in preview/index.html. Remove that line to take it away.
    On the home screen only:
-   - warm gold header with "Dispatch in 48 hours" + Rajkot line, rotating search hint
+   - warm gold header with the Rajkot line, rotating search hint ("48 hours" line removed Dec 20, his ask)
    - row of category icon tabs (All + every range) inside the header, in place of the chip row
    - "Bestsellers": cards with 4 product photos, a "+N more" pill and the range name
    - ranges grouped (Door hardware / Cabinet & furniture / Knobs, bath & more) as big photo tiles
@@ -30,7 +30,7 @@
   ];
   /* simple line icons, drawn for each kind of range */
   var ICONS = [
-    [/mortise/i, '<rect x="7" y="3" width="6" height="18" rx="2"/><path d="M10 8h10"/><circle cx="10" cy="15" r="1"/>'],
+    [/mortise/i, '<rect x="5.5" y="2.5" width="7.5" height="19" rx="3.75"/><circle cx="9.25" cy="8" r="1.7"/><path d="M11 8h9.5" stroke-width="2.6"/><circle cx="9.25" cy="15" r="1.1"/><path d="M9.25 16.1v2.2"/>'],
     [/main door/i, '<path d="M8 3v18M8 5.5h6v13H8"/>'],
     [/lock/i, '<rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="9" r="1.6"/><path d="M12 13v4"/>'],
     [/concealed/i, '<rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M7 12h10"/>'],
@@ -49,7 +49,24 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function im(code) { try { return IMG[code] || code + '.jpg'; } catch (e) { return code + '.jpg'; } }
   function pick(re, list, d) { for (var i = 0; i < list.length; i++) if (list[i][0].test(re)) return list[i][1]; return d; }
-  function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + pick(name, ICONS, '') + '</svg>'; }
+  /* colourful icons (his ask Dec 20): SS Mortise = steel plate + gold lever, Premium MD = black-gold pull */
+  var DEF = '<defs><linearGradient id="h3gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".5" stop-color="#B9BEC6"/><stop offset="1" stop-color="#7E848D"/></linearGradient>' +
+    '<linearGradient id="h3gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE7A6"/><stop offset=".55" stop-color="#D9A73E"/><stop offset="1" stop-color="#9C6E17"/></linearGradient></defs>';
+  var COLOR = [
+    [/ss mortise/i, '<rect x="5" y="2" width="8.5" height="20" rx="4.25" fill="url(#h3gS)" stroke="#6E737B" stroke-width=".8"/>' +
+      '<rect x="9" y="6.4" width="12.5" height="3.6" rx="1.8" fill="url(#h3gG)" stroke="#8A6214" stroke-width=".6"/>' +
+      '<circle cx="9.25" cy="8.2" r="2.5" fill="url(#h3gG)" stroke="#8A6214" stroke-width=".6"/>' +
+      '<circle cx="9.25" cy="15" r="1.25" fill="#2A2620"/><rect x="8.6" y="15.6" width="1.3" height="3" rx=".6" fill="#2A2620"/>'],
+    [/premium main door/i, '<rect x="5" y="2" width="4.2" height="4.2" rx="1.2" fill="#1C1A16"/><rect x="5" y="17.8" width="4.2" height="4.2" rx="1.2" fill="#1C1A16"/>' +
+      '<rect x="8.4" y="3.3" width="4" height="1.6" fill="#1C1A16"/><rect x="8.4" y="19.1" width="4" height="1.6" fill="#1C1A16"/>' +
+      '<rect x="11.6" y="1.8" width="5.6" height="20.4" rx="2.8" fill="url(#h3gG)" stroke="#8A6214" stroke-width=".6"/>' +
+      '<path d="M14.4 4.5v15" stroke="#FFF4D0" stroke-width=".9" stroke-linecap="round" opacity=".8"/>']
+  ];
+  function icon(name) {
+    var c = pick(name, COLOR, '');
+    if (c) return '<svg viewBox="0 0 24 24">' + DEF + c + '</svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + pick(name, ICONS, '') + '</svg>';
+  }
   function off(name) { try { return DISC_CATS.indexOf(name) > -1; } catch (e) { return false; } }
   function rank(p) { return (p.bestseller ? 4 : 0) + (p.featured ? 2 : 0) + (p.isNew ? 1 : 0); }
   function prods(cat) {
@@ -69,13 +86,19 @@
   css.textContent =
     'body.u-home header{background:linear-gradient(180deg,#F1D488 0%,#F7E5B0 46%,#FCF3DA 100%)!important;border-radius:0!important;border-bottom:1px solid #E9DBB4!important;padding-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
     'body.u-home header .g-spec{display:none!important}' +
+    /* bigger Aadhaya logo on home (his ask Dec 20, in place of the 48 hours line) */
+    'body.u-home header .brand .am-mark{width:60px!important;height:50px!important;transition:width .3s,height .3s}' +
+    'body.u-home header .brand .am-mark img,body.u-home header .brand .am-mark i{width:100%!important;height:100%!important}' +
+    'body.u-home header .brand .am-word{font-size:23px!important;transition:font-size .3s}' +
+    'body.u-home header.g-scrolled .brand .am-mark{width:41px!important;height:34px!important}' +
+    'body.u-home header.g-scrolled .brand .am-word{font-size:17px!important}' +
     'body.u-home #chips{display:none!important}' +
     '#h3hd,#h3tb{display:none}' +
-    'body.u-home #h3hd{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;padding:2px 2px 12px;color:#1C1A16;overflow:hidden;max-height:120px;transition:max-height .3s,opacity .25s,padding .3s}' +
+    'body.u-home #h3hd{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;padding:0 2px 10px;color:#1C1A16;overflow:hidden;max-height:120px;transition:max-height .3s,opacity .25s,padding .3s}' +
     'body.u-home header.g-scrolled #h3hd{max-height:0;opacity:0;padding:0}' +
     '.h3-k{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#3B3322}' +
     '.h3-big{font-size:31px;font-weight:900;letter-spacing:-.03em;line-height:1.05;margin-top:1px}' +
-    '.h3-ad{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin-top:5px;font:inherit;font-size:14px;color:#3B3322;cursor:pointer;text-align:left}' +
+    '.h3-ad{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin-top:0;font:inherit;font-size:14px;font-weight:600;color:#3B3322;cursor:pointer;text-align:left}' +
     '.h3-ad i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #3B3322;margin-left:2px}' +
     'body.u-home header .search{background:#fff!important;border:1px solid #EADFC2!important;box-shadow:0 4px 14px rgba(90,70,20,.08)!important}' +
     'body.u-home #h3tb{display:flex;gap:2px;overflow-x:auto;margin:10px -16px 0;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
@@ -119,8 +142,7 @@
     var d = null;
     if (!document.getElementById('h3hd')) {
       d = document.createElement('div'); d.id = 'h3hd';
-      d.innerHTML = '<div class="h3-k">Aadhaya dispatch in</div><div class="h3-big">48 hours</div>' +
-        '<button type="button" class="h3-ad" id="h3Ad">Swati Park, Rajkot, Gujarat · Pan-India<i></i></button>';
+      d.innerHTML = '<button type="button" class="h3-ad" id="h3Ad">Swati Park, Rajkot, Gujarat · Pan-India<i></i></button>';
       d.querySelector('#h3Ad').addEventListener('click', function () { try { openInfo(); } catch (e) {} });
     }
     /* the search box may be moved into the logo row later, so keep this block right before it */
