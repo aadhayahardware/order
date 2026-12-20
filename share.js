@@ -1,4 +1,4 @@
-/* AADHAYA — Owner Share (share.js) v4 — photo share na ho to photo link + warning; v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
+/* AADHAYA — Owner Share (share.js) v5 — search box me owner code type karke bhi chalu; v4 — photo share na ho to photo link + warning; v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
    Sirf Yatin ke phone par: product page aur "Your Order" me "Share" button.
    Do tarah:
      Supplier  = order form jaisa — item code, naam, finish, size, qty. Rate NAHI.
@@ -332,6 +332,21 @@ function addBtn(sheetId, fn) {
   b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); };
   bar.insertBefore(b, bar.firstChild);
 }
+
+/* App ke search box me owner code type karo → owner chalu (sabse aasaan, har browser me) */
+document.addEventListener("input", function (e) {
+  var el = e.target; if (!el || el.tagName !== "INPUT") return;
+  var v = String(el.value || "").trim();
+  if (v.length < 10 || v.length > 40 || v.indexOf("aad-") !== 0) return;
+  sha(v).then(function (h) {
+    if (h !== HASH) return;
+    try { localStorage.setItem(LS, HASH); } catch (x) {}
+    el.value = ""; try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (x) {}
+    try { el.blur(); } catch (x) {}
+    try { toast("✓ Owner share chalu — product kholo, neeche 📤 Share"); } catch (x) {}
+    mount();
+  });
+}, true);
 
 /* App ke andar se owner chalu: upar AADHAYA logo par 2 second ungli rakho → code daalo.
    (Link kisi aur browser me khula ho to bhi yahin se chalu ho jaata hai.) */
