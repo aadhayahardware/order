@@ -1,4 +1,5 @@
 // AADHAYA order app service worker — v2 (Nov 2026: speed)
+// v19 (20 Dec 2026): share.js v3 — photo always goes with the message.
 // v18 (20 Dec 2026): share.js v2 — Share button in bottom bar; logo hold to switch on.
 // v17 (20 Dec 2026): share.js (owner-only Share button) live.
 // v16 (20 Dec 2026): daily 3-second intro video removed (his ask).
@@ -13,7 +14,7 @@
 // ?v= wali files (js/css/photo/video): phone me ek baar aayi to dobara download nahi — naya version = naya ?v=.
 // Bina ?v= wali js/css: phone ki copy turant, peeche se update.
 // Supabase (stock/rate) ko yeh CHHOOTA NAHI — woh hamesha live aata hai.
-const VER = 'aad-v18';
+const VER = 'aad-v19';
 const IMG_CACHE = VER + '-img';
 const CORE_CACHE = VER + '-core';
 const ASSET_CACHE = VER + '-asset';

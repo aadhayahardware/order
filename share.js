@@ -1,4 +1,4 @@
-/* AADHAYA — Owner Share (share.js) v2 — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
+/* AADHAYA — Owner Share (share.js) v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
    Sirf Yatin ke phone par: product page aur "Your Order" me "Share" button.
    Do tarah:
      Supplier  = order form jaisa — item code, naam, finish, size, qty. Rate NAHI.
@@ -102,18 +102,51 @@ function msg() {
   return out.join("\n");
 }
 
-/* ---------- photos (panel khulte hi taiyaar, taaki Share dabate hi chale) ---------- */
+/* ---------- photos (panel khulte hi taiyaar, taaki Share dabate hi chale) ----------
+   Photo ka asli pata: accounts app wali photo (DB) pehle, phir product page par dikh rahi photo, phir repo ki CODE.jpg */
+function dbPhoto(code) {
+  try { var c = JSON.parse(localStorage.getItem("aad_dbcat_v3") || "null"); var rows = (c && c.rows) || [];
+    for (var i = 0; i < rows.length; i++) if (rows[i].code === code && rows[i].image_url) return rows[i].image_url; } catch (e) {}
+  return "";
+}
+function shownPhoto(code) {
+  try { if (cur && cur.code === code) { var im = document.querySelector("#shBody .sh-img img"); if (im && im.src) return im.src; } } catch (e) {}
+  return "";
+}
+function urlsFor(code) {
+  var a = [dbPhoto(code), shownPhoto(code), IMG[code]], out = [];
+  a.forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
+  return out;
+}
+function getBlob(urls) {
+  if (!urls.length) return Promise.resolve(null);
+  return fetch(urls[0], { mode: "cors" }).then(function (r) { return r.ok ? r.blob() : null; })
+    .catch(function () { return null; })
+    .then(function (b) { return (b && b.size > 500 && /^image\//.test(b.type || "image/")) ? b : getBlob(urls.slice(1)); });
+}
+var loading = 0;
 function loadFiles() {
   S.files = [];
   var codes = [];
   S.lines.forEach(function (l) { if (codes.indexOf(l.code) < 0) codes.push(l.code); });
-  codes.slice(0, 10).forEach(function (c) {
-    var src = IMG[c];
-    fetch(src).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
-      if (!b) return;
-      try { S.files.push(new File([b], c + ".jpg", { type: b.type || "image/jpeg" })); } catch (e) {}
-    }).catch(function () {});
+  codes = codes.slice(0, 10);
+  var my = ++loading, left = codes.length;
+  ready(false);
+  if (!left) { ready(true); return; }
+  codes.forEach(function (c) {
+    getBlob(urlsFor(c)).then(function (b) {
+      if (my !== loading) return;
+      if (b) { try { S.files.push(new File([b], c.replace(/[^A-Za-z0-9._-]/g, "_") + ".jpg", { type: (b.type && b.type.indexOf("image/") === 0) ? b.type : "image/jpeg" })); } catch (e) {} }
+      if (--left === 0) ready(true);
+    });
   });
+  setTimeout(function () { if (my === loading) ready(true); }, 8000);
+}
+function ready(ok) {
+  var g = document.getElementById("oshG"); if (!g) return;
+  g.disabled = !ok;
+  g.style.opacity = ok ? "1" : ".6";
+  g.textContent = ok ? (S.files.length ? "📷 Photo + message bhejo" : "WhatsApp par bhejo") : "Photo aa rahi hai…";
 }
 
 /* ---------- UI ---------- */
@@ -240,9 +273,10 @@ function send() {
   if (can) {
     navigator.share(data).then(function () { close(); }).catch(function (e) {
       if (e && e.name === "AbortError") return;
+      /* photo ke saath nahi gaya to sirf photo try karo, message clipboard me hai */
+      if (files.length) { navigator.share({ files: files }).then(close).catch(function () { wa(t); }); return; }
       wa(t);
     });
-    try { toast("Message copy bhi hai — caption na aaye to paste kar dena"); } catch (e) {}
     return;
   }
   wa(t);
