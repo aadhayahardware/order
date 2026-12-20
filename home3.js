@@ -1,0 +1,227 @@
+/* home3.js — quick-commerce style home (PREVIEW only, Dec 20 2026).
+   Loaded by one line after zoom.js in preview/index.html. Remove that line to take it away.
+   On the home screen only:
+   - warm gold header with "Dispatch in 48 hours" + Rajkot line, rotating search hint
+   - row of category icon tabs (All + every range) inside the header, in place of the chip row
+   - "Bestsellers": cards with 4 product photos, a "+N more" pill and the range name
+   - ranges grouped (Door hardware / Cabinet & furniture / Knobs, bath & more) as big photo tiles
+   - keeps home2.js rows (Naye products, Dealer favourites) and widgets.js cards
+   Presentation only: re-uses the app's own P, CATS, IMG, openSheet, openInfo and the existing
+   chips/tiles to open a range. Never changes prices, stock, cart or the WhatsApp order. */
+(function () {
+  if (window.__aadH3) return; window.__aadH3 = 1;
+
+  var TAB = {
+    'Premium Main Door Handles': 'Premium MD', 'Main Door Handles': 'Main Door',
+    'Zinc Mortise Handles': 'Zinc Mortise', 'SS Mortise Handles': 'SS Mortise', 'SS Cabinet Handles': 'SS Handle',
+    'Kadi Handle': 'Kadi', 'Cabinet Handles': 'Zinc Handle', 'Bathroom Accessories': 'Bath',
+    'Lock Body & Cylinder': 'Lock Body', 'Aluminium Long Handle': 'Long Handle', 'Aluminium Profile': 'Profile',
+    'Concealed Handles': 'Concealed', 'Commercial Handles': 'Commercial', 'Aluminium Knob': 'Alu Knob',
+    'Metal Knob': 'Metal Knob', 'SS Knob': 'SS Knob', 'Sofa Legs': 'Sofa Legs', 'Accessories': 'Accessories'
+  };
+  var NAME = {
+    'Premium Main Door Handles': 'Premium Main Door', 'Cabinet Handles': 'Zinc Cabinet Handles',
+    'Kadi Handle': 'SS Kadi Handles', 'Bathroom Accessories': 'Bath Accessories', 'Zinc Mortise Handles': 'Zinc Mortise Handles'
+  };
+  var GROUPS = [
+    ['Door hardware', /mortise|main door|lock/i],
+    ['Cabinet & furniture', /cabinet|kadi|concealed|commercial|profile|long handle|sofa/i],
+    ['Knobs, bath & more', /./]
+  ];
+  /* simple line icons, drawn for each kind of range */
+  var ICONS = [
+    [/mortise/i, '<rect x="7" y="3" width="6" height="18" rx="2"/><path d="M10 8h10"/><circle cx="10" cy="15" r="1"/>'],
+    [/main door/i, '<path d="M8 3v18M8 5.5h6v13H8"/>'],
+    [/lock/i, '<rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="9" r="1.6"/><path d="M12 13v4"/>'],
+    [/concealed/i, '<rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M7 12h10"/>'],
+    [/kadi/i, '<path d="M5 8v3a4 4 0 004 4h6a4 4 0 004-4V8"/>'],
+    [/knob/i, '<circle cx="12" cy="9" r="5"/><path d="M10 14v5h4v-5"/>'],
+    [/sofa/i, '<path d="M4 6h16M9 6l1.5 13h3L15 6"/>'],
+    [/profile/i, '<path d="M3 9h18v3H3zM3 16h18"/>'],
+    [/bath/i, '<path d="M4 12h16v1.5a5 5 0 01-5 5H9a5 5 0 01-5-5V12zM6.5 12V6.5a2 2 0 014 0"/>'],
+    [/access/i, '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
+    [/./, '<path d="M3 11h18"/><path d="M6.5 11v4M17.5 11v4"/>']
+  ];
+  var MAP = [[/concealed/i, '#ECF4EC'], [/mortise/i, '#F1EEF8'], [/kadi/i, '#EAF2FA'],
+    [/cabinet|commercial/i, '#FAEFE6'], [/main door/i, '#F3F0E6'], [/sofa/i, '#F5EEF1'],
+    [/knob/i, '#EEF3F5'], [/bath|access/i, '#EAF4F3'], [/alumin|profile|lock/i, '#F2F2EC']];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function im(code) { try { return IMG[code] || code + '.jpg'; } catch (e) { return code + '.jpg'; } }
+  function pick(re, list, d) { for (var i = 0; i < list.length; i++) if (list[i][0].test(re)) return list[i][1]; return d; }
+  function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + pick(name, ICONS, '') + '</svg>'; }
+  function off(name) { try { return DISC_CATS.indexOf(name) > -1; } catch (e) { return false; } }
+  function rank(p) { return (p.bestseller ? 4 : 0) + (p.featured ? 2 : 0) + (p.isNew ? 1 : 0); }
+  function prods(cat) {
+    return P.filter(function (p) { return p.category === cat; })
+      .map(function (p, i) { return [p, i]; })
+      .sort(function (a, b) { return rank(b[0]) - rank(a[0]) || a[1] - b[1]; })
+      .map(function (x) { return x[0]; });
+  }
+  function cats() {
+    try { return CATS.map(function (c) { return c.name; }).filter(function (n) { return P.some(function (p) { return p.category === n; }); }); }
+    catch (e) { return []; }
+  }
+  /* a photo that fails to load is hidden, so no broken boxes show */
+  var BAD = 'onerror="this.style.visibility=\'hidden\'"';
+
+  var css = document.createElement('style');
+  css.textContent =
+    'body.u-home header{background:linear-gradient(180deg,#F1D488 0%,#F7E5B0 46%,#FCF3DA 100%)!important;border-radius:0!important;border-bottom:1px solid #E9DBB4!important;padding-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
+    'body.u-home header .g-spec{display:none!important}' +
+    'body.u-home #chips{display:none!important}' +
+    '#h3hd,#h3tb{display:none}' +
+    'body.u-home #h3hd{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;padding:2px 2px 12px;color:#1C1A16;overflow:hidden;max-height:120px;transition:max-height .3s,opacity .25s,padding .3s}' +
+    'body.u-home header.g-scrolled #h3hd{max-height:0;opacity:0;padding:0}' +
+    '.h3-k{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#3B3322}' +
+    '.h3-big{font-size:31px;font-weight:900;letter-spacing:-.03em;line-height:1.05;margin-top:1px}' +
+    '.h3-ad{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin-top:5px;font:inherit;font-size:14px;color:#3B3322;cursor:pointer;text-align:left}' +
+    '.h3-ad i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #3B3322;margin-left:2px}' +
+    'body.u-home header .search{background:#fff!important;border:1px solid #EADFC2!important;box-shadow:0 4px 14px rgba(90,70,20,.08)!important}' +
+    'body.u-home #h3tb{display:flex;gap:2px;overflow-x:auto;margin:10px -16px 0;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
+    '#h3tb::-webkit-scrollbar{display:none}' +
+    '.h3-tab{flex:0 0 auto;min-width:64px;border:0;background:none;font:inherit;color:#4A4232;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 8px 9px;position:relative;cursor:pointer}' +
+    '.h3-tab svg{width:27px;height:27px;transition:height .25s,width .25s,opacity .2s}' +
+    'body.u-home header.g-scrolled .h3-tab svg{height:0;width:0;opacity:0}' +
+    '.h3-tab span{font-size:12.5px;font-weight:600;white-space:nowrap}' +
+    '.h3-tab.on{color:#1C1A16}.h3-tab.on span{font-weight:800}' +
+    '.h3-tab.on:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3.5px;border-radius:3px 3px 0 0;background:#1C1A16}' +
+    '.h3-tab.on svg{color:#B8862A}' +
+    /* layout: widgets + rows of home2 and the new blocks as one column */
+    'body.u-home .u-hero{display:flex;flex-direction:column}' +
+    'body.u-home #h2{display:contents}' +
+    'body.u-home #h2>*{order:5}body.u-home #h3a{order:1}body.u-home #h2>#h2w{order:2}body.u-home #h3b{order:3}' +
+    'body.u-home #h2 .h3-gone{display:none!important}' +
+    '#h3a,#h3b{color:#1C1A16;font-family:inherit}' +
+    '.h3-h{font-size:20px;font-weight:900;letter-spacing:-.015em;margin:14px 2px 14px}' +
+    '.h3-bs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-bottom:10px}' +
+    '@media(min-width:620px){.h3-bs{grid-template-columns:repeat(6,1fr)}}' +
+    '.h3-c{border:0;font:inherit;color:inherit;background:#EFE9DD;border-radius:18px;padding:6px 6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;text-align:center}' +
+    '.h3-c:active,.h3-t:active,.h3-tab:active{transform:scale(.97)}' +
+    '.h3-q{display:grid;grid-template-columns:1fr 1fr;gap:5px;position:relative;padding-bottom:9px}' +
+    '.h3-q b{background:#fff;border-radius:11px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
+    '.h3-q img{max-width:86%!important;max-height:86%!important;width:auto!important;height:auto!important;object-fit:contain;mix-blend-mode:multiply}' +
+    '.h3-m{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);background:#fff;border:1px solid #E6DFD0;border-radius:999px;font-size:10.5px;font-weight:700;color:#6B6455;padding:2px 9px;white-space:nowrap}' +
+    '.h3-n{font-size:13px;font-weight:700;line-height:1.22;margin-top:8px;min-height:32px;display:flex;align-items:center;justify-content:center}' +
+    '.h3-g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 9px;margin-bottom:8px}' +
+    '@media(min-width:620px){.h3-g{grid-template-columns:repeat(7,1fr)}}' +
+    '.h3-t{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center;position:relative}' +
+    '.h3-ti{background:var(--pst);border-radius:16px;aspect-ratio:1/1.08;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
+    '.h3-ti img{max-width:90%!important;max-height:90%!important;width:auto!important;height:auto!important;object-fit:contain;mix-blend-mode:multiply;border-radius:10px}' +
+    '.h3-tn{font-size:12.5px;font-weight:700;line-height:1.22;margin-top:6px}' +
+    '.h3-to{position:absolute;top:5px;left:5px;background:#1C1A16;color:#F2D98A;font-size:8.5px;font-weight:800;padding:2px 5px;border-radius:5px;letter-spacing:.03em}';
+  document.head.appendChild(css);
+
+  /* ---------- header: brand line, search hint, tabs ---------- */
+  function header() {
+    var h = document.querySelector('header:not(.lhead)'); if (!h) return;
+    var s = h.querySelector('.search'); if (!s) return;
+    var d = null;
+    if (!document.getElementById('h3hd')) {
+      d = document.createElement('div'); d.id = 'h3hd';
+      d.innerHTML = '<div class="h3-k">Aadhaya dispatch in</div><div class="h3-big">48 hours</div>' +
+        '<button type="button" class="h3-ad" id="h3Ad">Swati Park, Rajkot, Gujarat · Pan-India<i></i></button>';
+      d.querySelector('#h3Ad').addEventListener('click', function () { try { openInfo(); } catch (e) {} });
+    }
+    /* the search box may be moved into the logo row later, so keep this block right before it */
+    var hd = document.getElementById('h3hd') || d;
+    if (hd.nextElementSibling !== s) { s.parentNode.insertBefore(hd, s); }
+    try { var o = parseInt(getComputedStyle(s).order, 10) || 0; if (hd.style.order !== String(o)) hd.style.order = o; } catch (e) {}
+    var list = cats(), sig = list.join('|');
+    var tb = document.getElementById('h3tb');
+    if (tb && tb.getAttribute('data-sig') === sig) return;
+    if (!tb) {
+      tb = document.createElement('div'); tb.id = 'h3tb'; h.appendChild(tb);
+      tb.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-h3tab]'); if (!b) return;
+        var n = b.getAttribute('data-h3tab');
+        if (n) goCat(n); else window.scrollTo(0, 0);
+      });
+    }
+    tb.setAttribute('data-sig', sig);
+    tb.innerHTML = '<button type="button" class="h3-tab on" data-h3tab=""><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>All</span></button>' +
+      list.map(function (n) { return '<button type="button" class="h3-tab" data-h3tab="' + esc(n) + '">' + icon(n) + '<span>' + esc(TAB[n] || n) + '</span></button>'; }).join('');
+  }
+
+  /* rotating search hint, only while the box is empty and not in use */
+  var hints = [], hi = 0;
+  function hint() {
+    var q = document.getElementById('q'); if (!q || !document.body.classList.contains('u-home')) return;
+    if (q.value || document.activeElement === q) return;
+    if (!hints.length) {
+      try { hints = cats().map(function (n) { return TAB[n] || n; }).concat(P.filter(function (p) { return p.bestseller; }).slice(0, 4).map(function (p) { return p.code; })); } catch (e) {}
+      if (!hints.length) return;
+    }
+    q.placeholder = 'Search "' + hints[hi++ % hints.length] + '"';
+  }
+
+  /* ---------- open a range the same way the old tiles/chips do ---------- */
+  function goCat(n) {
+    var old = [].filter.call(document.querySelectorAll('#uCatsRow .u-cat[data-cat]'), function (b) { return b.getAttribute('data-cat') === n; })[0];
+    if (old) { old.click(); return; }
+    var ch = [].filter.call(document.querySelectorAll('#chips .chip'), function (b) { return b.textContent.trim() === n; })[0];
+    if (ch) { ch.click(); window.scrollTo(0, 0); }
+  }
+
+  /* ---------- Bestsellers (4-photo cards) + grouped range tiles ---------- */
+  function bestH(list) {
+    var scored = list.map(function (n, i) {
+      var ps = prods(n);
+      return { n: n, ps: ps, s: ps.filter(function (p) { return p.bestseller || p.featured; }).length, i: i };
+    }).sort(function (a, b) { return b.s - a.s || a.i - b.i; }).slice(0, 6);
+    return '<div class="h3-h">Bestsellers</div><div class="h3-bs">' + scored.map(function (c) {
+      var four = c.ps.slice(0, 4), more = c.ps.length - four.length;
+      return '<button type="button" class="h3-c" data-h3cat="' + esc(c.n) + '"><div class="h3-q">' +
+        four.map(function (p) { return '<b><img loading="lazy" alt="" ' + BAD + ' src="' + esc(im(p.code)) + '"></b>'; }).join('') +
+        (more > 0 ? '<span class="h3-m">+' + more + ' more</span>' : '') +
+        '</div><div class="h3-n">' + esc(NAME[c.n] || c.n) + '</div></button>';
+    }).join('') + '</div>';
+  }
+  function groupsH(list) {
+    var used = {};
+    return GROUPS.map(function (g) {
+      var mine = list.filter(function (n) { if (used[n] || !g[1].test(n)) return false; used[n] = 1; return true; });
+      if (!mine.length) return '';
+      return '<div class="h3-h">' + g[0] + '</div><div class="h3-g">' + mine.map(function (n) {
+        var p = prods(n)[0];
+        return '<button type="button" class="h3-t" data-h3cat="' + esc(n) + '"><div class="h3-ti" style="--pst:' + pick(n, MAP, '#F3EFE6') + '">' +
+          '<img loading="lazy" alt="" ' + BAD + ' src="' + esc(im(p.code)) + '"></div>' +
+          (off(n) ? '<span class="h3-to">50% OFF</span>' : '') +
+          '<div class="h3-tn">' + esc(NAME[n] || n) + '</div></button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  var last = '';
+  function body() {
+    var hero = document.querySelector('.u-hero'); if (!hero || typeof P === 'undefined') return;
+    var list = cats();
+    var sig = P.length + '|' + list.join('|') + '|' + P.filter(function (p) { return p.bestseller || p.featured; }).length;
+    var a = document.getElementById('h3a'), b = document.getElementById('h3b');
+    if (!a) {
+      a = document.createElement('div'); a.id = 'h3a'; b = document.createElement('div'); b.id = 'h3b';
+      hero.appendChild(a); hero.appendChild(b);
+      hero.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-h3cat]'); if (!t) return;
+        e.stopPropagation(); goCat(t.getAttribute('data-h3cat'));
+      });
+    }
+    if (sig !== last) { last = sig; a.innerHTML = bestH(list); b.innerHTML = groupsH(list); }
+    /* home2's own range grid is now the grouped tiles; its product row is renamed */
+    var g = document.querySelector('#h2 .h2-grid');
+    if (g) { g.classList.add('h3-gone'); var sh = g.previousElementSibling; if (sh && sh.classList.contains('h2-sh')) sh.classList.add('h3-gone'); }
+    [].forEach.call(document.querySelectorAll('#h2 .h2-sh h3'), function (h) {
+      if (h.textContent === 'Bestseller') h.textContent = 'Dealer favourites';
+    });
+    [].forEach.call(document.querySelectorAll('#h2 .h2-sh small'), function (s) {
+      if (s.textContent === 'DEALER FAVOURITES') s.textContent = 'MOST ORDERED';
+    });
+  }
+
+  function run() { try { header(); body(); } catch (e) {} }
+  var tm;
+  new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(run, 90); })
+    .observe(document.body, { childList: true, subtree: true });
+  run();
+  setInterval(hint, 2600); hint();
+})();
