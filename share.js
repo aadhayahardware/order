@@ -1,4 +1,4 @@
-/* AADHAYA — Owner Share (share.js) v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
+/* AADHAYA — Owner Share (share.js) v4 — photo share na ho to photo link + warning; v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
    Sirf Yatin ke phone par: product page aur "Your Order" me "Share" button.
    Do tarah:
      Supplier  = order form jaisa — item code, naam, finish, size, qty. Rate NAHI.
@@ -190,6 +190,7 @@ function build() {
     '<div id="oshL"></div><div class="add" id="oshAdd">+ Aur size / finish</div>' +
     '<div class="lb">APNA MESSAGE (optional)</div><textarea id="oshN" rows="2" placeholder="Jaise: Bhai ye maal jaldi bhejna"></textarea>' +
     '<div class="lb">JAAYEGA</div><div class="pv" id="oshP"></div>' +
+    '<div id="oshW" style="display:none;margin-top:10px;font-size:12px;line-height:1.45;background:#fff4e5;border:1px solid #f0c27a;border-radius:10px;padding:9px 10px;color:#7a4b00">⚠ Is browser se photo file nahi jaati — photo ka link jaayega. Photo ke saath bhejna ho to order app <b>Chrome</b> me ya Home-screen wale app se kholo.</div>' +
     '</div>' +
     '<div class="of"><button class="cp" id="oshC">Copy</button><button class="go" id="oshG">WhatsApp par bhejo</button></div>' +
     '</div>'));
@@ -243,7 +244,10 @@ function draw() {
   document.getElementById("oshN").value = S.note;
   pv();
 }
-function pv() { document.getElementById("oshP").textContent = msg(); }
+function pv() {
+  document.getElementById("oshP").textContent = msg();
+  var w = document.getElementById("oshW"); if (w) w.style.display = canFiles() ? "none" : "block";
+}
 
 function open(lines, from) {
   build();
@@ -281,8 +285,22 @@ function send() {
   }
   wa(t);
 }
+/* Photo file share na ho sake (kuch in-app browser) to photo ka link message me — WhatsApp uski photo dikhata hai */
+function photoLinks() {
+  var codes = [], out = [];
+  S.lines.forEach(function (l) { if (codes.indexOf(l.code) < 0) codes.push(l.code); });
+  codes.slice(0, 5).forEach(function (c) {
+    var u = urlsFor(c)[0]; if (!u) return;
+    try { out.push(new URL(u, location.href).href); } catch (e) {}
+  });
+  return out;
+}
+function canFiles() {
+  try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; }
+}
 function wa(t) {
-  try { toast("Photo nahi ja saki — sirf message khul raha hai"); } catch (e) {}
+  var L = photoLinks();
+  if (L.length) t = t + "\n\nPhoto: " + L.join("\n");
   location.href = "https://wa.me/?text=" + encodeURIComponent(t);
 }
 
