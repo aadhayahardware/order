@@ -1,4 +1,5 @@
 // AADHAYA order app service worker — v2 (Nov 2026: speed)
+// v16 (20 Dec 2026): daily 3-second intro video removed (his ask).
 // v15 (20 Dec 2026): cleanup — old previews, hidden offer slider (offers/livestock/poster + launch videos) removed; page network-first.
 // v14 (20 Dec 2026): swap.js (2-photo auto swap) + catbg.js (range colour page background) live.
 // v13 (20 Dec 2026): home3.js (Blinkit-style home) live — new VER so phones load it.
@@ -10,7 +11,7 @@
 // ?v= wali files (js/css/photo/video): phone me ek baar aayi to dobara download nahi — naya version = naya ?v=.
 // Bina ?v= wali js/css: phone ki copy turant, peeche se update.
 // Supabase (stock/rate) ko yeh CHHOOTA NAHI — woh hamesha live aata hai.
-const VER = 'aad-v15';
+const VER = 'aad-v16';
 const IMG_CACHE = VER + '-img';
 const CORE_CACHE = VER + '-core';
 const ASSET_CACHE = VER + '-asset';
