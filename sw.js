@@ -1,4 +1,5 @@
 // AADHAYA order app service worker — v2 (Nov 2026: speed)
+// v22 (21 Dec 2026): share.js v6 — owner link keeps ?owner= so Add to Home Screen icon opens as owner.
 // v21 (20 Dec 2026): share.js v5 — owner code in search box.
 // v20 (20 Dec 2026): share.js v4 — photo link fallback + browser warning.
 // v19 (20 Dec 2026): share.js v3 — photo always goes with the message.
@@ -16,7 +17,7 @@
 // ?v= wali files (js/css/photo/video): phone me ek baar aayi to dobara download nahi — naya version = naya ?v=.
 // Bina ?v= wali js/css: phone ki copy turant, peeche se update.
 // Supabase (stock/rate) ko yeh CHHOOTA NAHI — woh hamesha live aata hai.
-const VER = 'aad-v21';
+const VER = 'aad-v22';
 const IMG_CACHE = VER + '-img';
 const CORE_CACHE = VER + '-core';
 const ASSET_CACHE = VER + '-asset';

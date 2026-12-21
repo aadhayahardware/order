@@ -1,4 +1,4 @@
-/* AADHAYA — Owner Share (share.js) v5 — search box me owner code type karke bhi chalu; v4 — photo share na ho to photo link + warning; v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
+/* AADHAYA — Owner Share (share.js) v6 — owner link khula rahe to Add to Home Screen ka icon owner wala; v5 — search box me owner code type karke bhi chalu; v4 — photo share na ho to photo link + warning; v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
    Sirf Yatin ke phone par: product page aur "Your Order" me "Share" button.
    Do tarah:
      Supplier  = order form jaisa — item code, naam, finish, size, qty. Rate NAHI.
@@ -35,10 +35,39 @@ function cleanUrl() {
   if (v === null) return;
   if (v === "off") { try { localStorage.removeItem(LS); } catch (e) {} cleanUrl(); say("Share button is phone se hata diya"); return; }
   sha(v).then(function (h) {
-    if (h === HASH) { try { localStorage.setItem(LS, HASH); } catch (e) {} say("✓ Owner share chalu — product kholo, neeche 📤 Share dikhega"); mount(); }
-    cleanUrl();
+    if (h !== HASH) { cleanUrl(); return; }
+    var was = isOwner();
+    try { localStorage.setItem(LS, HASH); } catch (e) {}
+    if (!was) say("✓ Owner share chalu — product kholo, neeche 📤 Share dikhega");
+    mount();
+    /* URL me ?owner= rehne do: "Add to Home Screen" isi URL se icon banata hai → naya icon khulte hi owner */
+    ownerManifest(v);
+    if (isIOS() && !standalone()) homeHint();
   });
 })();
+function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+function standalone() { try { return !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); } catch (e) { return false; } }
+/* Home-screen icon ka start_url bhi owner wala (Android/Chrome ke liye; iPhone page ka URL leta hai) */
+function ownerManifest(code) {
+  try {
+    var ln = document.querySelector('link[rel="manifest"]'); if (!ln) return;
+    fetch("manifest.json").then(function (r) { return r.json(); }).then(function (m) {
+      m.start_url = "/?owner=" + encodeURIComponent(code);
+      m.id = "/?source=pwa";
+      var blob = new Blob([JSON.stringify(m)], { type: "application/manifest+json" });
+      ln.setAttribute("href", URL.createObjectURL(blob));
+    }).catch(function () {});
+  } catch (e) {}
+}
+function homeHint() {
+  if (document.getElementById("oshHome")) return;
+  var d = document.createElement("div"); d.id = "oshHome";
+  d.style.cssText = "position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10000;background:#111;color:#fff;border-radius:14px;padding:12px 40px 12px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.35);font-family:inherit";
+  d.innerHTML = '<b style="color:#C8A84A">Owner wala icon banao:</b><br>Neeche Safari ka Share ⬆️ dabao → <b>Add to Home Screen</b>. Purana AADHAYA icon hata dena.' +
+    '<span style="position:absolute;right:12px;top:8px;font-size:20px;cursor:pointer">✕</span>';
+  d.lastChild.onclick = function () { d.remove(); };
+  (document.body || document.documentElement).appendChild(d);
+}
 function say(m) { setTimeout(function () { try { toast(m); } catch (e) {} }, 900); }
 
 /* ---------- helpers (app ke globals: P, cur, selSize, selFin, qty, cart, IMG, offPrice, isEnq, uq, rowMatchesFin) ---------- */
