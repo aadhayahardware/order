@@ -1,4 +1,4 @@
-/* AADHAYA — Owner Share (share.js) v6 — owner link khula rahe to Add to Home Screen ka icon owner wala; v5 — search box me owner code type karke bhi chalu; v4 — photo share na ho to photo link + warning; v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
+/* AADHAYA — Owner Share (share.js) v7 — iPhone: owner page par manifest hata ke Home Screen icon owner URL se; v6 — owner link khula rahe to Add to Home Screen ka icon owner wala; v5 — search box me owner code type karke bhi chalu; v4 — photo share na ho to photo link + warning; v3 — photo hamesha saath (DB photo bhi); photo aane tak button ruka — button ab neeche Add to Order ke paas; logo par 2 sec dabakar bhi chalu  (20 Dec 2026, Yatin ke kehne par)
    Sirf Yatin ke phone par: product page aur "Your Order" me "Share" button.
    Do tarah:
      Supplier  = order form jaisa — item code, naam, finish, size, qty. Rate NAHI.
@@ -51,6 +51,9 @@ function standalone() { try { return !!(navigator.standalone || (window.matchMed
 function ownerManifest(code) {
   try {
     var ln = document.querySelector('link[rel="manifest"]'); if (!ln) return;
+    /* iPhone: manifest ka start_url (/?source=pwa) owner code hata deta hai, aur blob manifest iPhone nahi padhta.
+       Manifest hi hata do → "Add to Home Screen" isi page ka URL (?owner=…) leta hai → icon har baar owner khulta hai. */
+    if (isIOS()) { ln.parentNode.removeChild(ln); return; }
     fetch("manifest.json").then(function (r) { return r.json(); }).then(function (m) {
       m.start_url = "/?owner=" + encodeURIComponent(code);
       m.id = "/?source=pwa";
