@@ -33,7 +33,7 @@
      [match, file, move]. A range without a cut-out shows the photo of its first product. */
   var LIVE = [
     [/ss mortise/i, 'ssmortise', 'lever'], [/zinc mortise/i, 'zinc', ''],
-    [/premium main door/i, 'premiummd', 'pull'], [/main door/i, 'ssmd', 'pull'],
+    [/premium main door/i, 'pm360', ''], [/main door/i, 'ssmd', 'pull'],
     [/ss cabinet/i, 'sshandle', 'draw'], [/commercial/i, 'commercial', 'draw'], [/^cabinet/i, 'zinchandle', 'draw'],
     [/kadi/i, 'kadi', 'swing'], [/concealed/i, 'concealed', 'slide'], [/lock/i, 'lock', 'push'],
     [/sofa/i, 'sofa', 'turn'], [/profile/i, 'profile', 'draw'], [/long handle/i, 'long', 'draw'],
@@ -49,6 +49,7 @@
   function icon(name, i) {
     var m = LIVE.filter(function (x) { return x[0].test(name); })[0], d = ' style="animation-delay:' + (i % 5) * 0.45 + 's"';
     if (m && m[1] === 'zinc') return '<div class="h3-i"><img alt="" src="ic/zincplate.webp?v=1"><img alt="" class="m-zinc"' + d + ' src="ic/zinclever.webp?v=1"></div>';
+    if (m && m[1] === 'pm360') return '<div class="h3-i m-tilt"><img alt="" class="m-orb" src="ic/pmarm.webp?v=1"><img alt="" src="ic/pmrod.webp?v=1"><img alt="" class="m-orb2" src="ic/pmarm.webp?v=1"></div>';
     if (m) return '<div class="h3-i"><img alt="" class="m-' + m[2] + '"' + d + ' src="ic/' + m[1] + '.webp?v=1"></div>';
     var p = prods(name)[0];
     return '<div class="h3-i"><img alt="" class="m-draw h3-ph"' + d + ' ' + BAD + ' src="' + esc(p ? im(p.code) : '') + '"></div>';
@@ -101,6 +102,10 @@
     '.m-slide{animation:hSlide 3.6s ease-in-out infinite}.m-push{animation:hPush 3.6s ease-in-out infinite}' +
     '.m-swing{transform-origin:50% 0;animation:hSwing 3.6s ease-in-out infinite}' +
     '.m-turn{animation:hTurn 3.6s ease-in-out infinite}.m-knob{animation:hKnob 3.6s ease-in-out infinite}' +
+    /* Premium MD turns 360: the rod is round so it stays, its two brackets go round it (behind, then in front) */
+    '.m-tilt{transform:rotate(14deg)}.h3-tab.on .m-tilt{transform:rotate(14deg) scale(1.08)!important}.m-orb,.m-orb2{animation:hOrb 4s linear infinite}.m-orb2{animation-name:hOrb,hFront;animation-duration:4s;animation-timing-function:linear,step-end;animation-iteration-count:infinite}' +
+    '@keyframes hOrb{0%{transform:scaleX(1)}8.33%{transform:scaleX(.866)}16.67%{transform:scaleX(.5)}25%{transform:scaleX(0)}33.33%{transform:scaleX(-.5)}41.67%{transform:scaleX(-.866)}50%{transform:scaleX(-1)}58.33%{transform:scaleX(-.866)}66.67%{transform:scaleX(-.5)}75%{transform:scaleX(0)}83.33%{transform:scaleX(.5)}91.67%{transform:scaleX(.866)}100%{transform:scaleX(1)}}' +
+    '@keyframes hFront{0%{opacity:0}50%{opacity:1}100%{opacity:0}}' +
     '@keyframes hLever{0%,30%,78%,100%{transform:rotate(0)}46%,58%{transform:rotate(30deg)}}' +
     '@keyframes hPull{0%,35%,85%,100%{transform:none}55%,65%{transform:translateX(5px) scale(1.12)}}' +
     '@keyframes hDraw{0%,35%,85%,100%{transform:none}55%,65%{transform:translateY(4px) scale(1.14)}}' +
