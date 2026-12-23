@@ -1,4 +1,5 @@
 // AADHAYA order app service worker — v2 (Nov 2026: speed)
+// v24 (23 Dec 2026): cattabs.js (home icon tabs on category pages), new address, rates + GST.
 // v23 (22 Dec 2026): share.js v7 — iPhone owner Home Screen icon keeps ?owner= (manifest removed on owner page).
 // v22 (21 Dec 2026): share.js v6 — owner link keeps ?owner= so Add to Home Screen icon opens as owner.
 // v21 (20 Dec 2026): share.js v5 — owner code in search box.
@@ -18,7 +19,7 @@
 // ?v= wali files (js/css/photo/video): phone me ek baar aayi to dobara download nahi — naya version = naya ?v=.
 // Bina ?v= wali js/css: phone ki copy turant, peeche se update.
 // Supabase (stock/rate) ko yeh CHHOOTA NAHI — woh hamesha live aata hai.
-const VER = 'aad-v23';
+const VER = 'aad-v24';
 const IMG_CACHE = VER + '-img';
 const CORE_CACHE = VER + '-core';
 const ASSET_CACHE = VER + '-asset';
