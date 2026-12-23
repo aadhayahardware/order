@@ -35,8 +35,8 @@
     [/ss mortise/i, 'ssmortise', 'lever'], [/zinc mortise/i, 'zinc', ''],
     [/premium main door/i, 'pm360', ''], [/main door/i, 'ssmd', 'pull'],
     [/ss cabinet/i, 'sshandle', 'draw'], [/commercial/i, 'commercial', 'draw'], [/^cabinet/i, 'zinchandle', 'draw'],
-    [/kadi/i, 'kadi', 'swing'], [/concealed/i, 'concealed', 'slide'], [/lock/i, 'lock', 'push'],
-    [/sofa/i, 'sofa', 'turn'], [/profile/i, 'profile', 'draw'], [/long handle/i, 'long', 'draw'],
+    [/kadi/i, 'kadi', ''], [/concealed/i, 'concealed', 'slide'], [/lock/i, 'lock', 'push'],
+    [/sofa/i, 'sofa360', ''], [/profile/i, 'profile', 'draw'], [/long handle/i, 'long', 'draw'],
     [/ss knob/i, 'ssknob', 'knob'], [/metal knob/i, 'metalknob', 'knob']
   ];
   var MAP = [[/concealed/i, '#ECF4EC'], [/mortise/i, '#F1EEF8'], [/kadi/i, '#EAF2FA'],
@@ -50,7 +50,9 @@
     var m = LIVE.filter(function (x) { return x[0].test(name); })[0], d = ' style="animation-delay:' + (i % 5) * 0.45 + 's"';
     if (m && m[1] === 'zinc') return '<div class="h3-i"><img alt="" src="ic/zincplate.webp?v=1"><img alt="" class="m-zinc"' + d + ' src="ic/zinclever.webp?v=1"></div>';
     if (m && m[1] === 'pm360') return '<div class="h3-i m-tilt"><img alt="" class="m-orb" src="ic/pmarm.webp?v=1"><img alt="" src="ic/pmrod.webp?v=1"><img alt="" class="m-orb2" src="ic/pmarm.webp?v=1"></div>';
-    if (m) return '<div class="h3-i"><img alt="" class="m-' + m[2] + '"' + d + ' src="ic/' + m[1] + '.webp?v=1"></div>';
+    if (m && m[1] === 'kadi') return '<div class="h3-i m-3d"><img alt="" class="m-lift" src="ic/kadiring.webp?v=1"><img alt="" src="ic/kadibar.webp?v=1"></div>';
+    if (m && m[1] === 'sofa360') return '<div class="h3-i m-film"><img alt="" src="ic/sofa360.webp?v=1"></div>';
+    if (m) return '<div class="h3-i"><img alt="" class="m-' + m[2] + '"' + d + ' src="ic/' + m[1] + '.webp?v=2"></div>';
     var p = prods(name)[0];
     return '<div class="h3-i"><img alt="" class="m-draw h3-ph"' + d + ' ' + BAD + ' src="' + esc(p ? im(p.code) : '') + '"></div>';
   }
@@ -100,8 +102,11 @@
     '.m-zinc{transform-origin:39.5% 34.8%;animation:hLever 3.6s ease-in-out infinite}' +
     '.m-pull{animation:hPull 3.6s ease-in-out infinite}.m-draw{animation:hDraw 3.6s ease-in-out infinite}' +
     '.m-slide{animation:hSlide 3.6s ease-in-out infinite}.m-push{animation:hPush 3.6s ease-in-out infinite}' +
-    '.m-swing{transform-origin:50% 0;animation:hSwing 3.6s ease-in-out infinite}' +
-    '.m-turn{animation:hTurn 3.6s ease-in-out infinite}.m-knob{animation:hKnob 3.6s ease-in-out infinite}' +
+    /* Kadi: bar stays fixed, ring lifts up from it. Sofa leg: 40-frame strip, all sides + top + bottom */
+    '.m-3d{perspective:130px}.h3-i .m-lift{transform-origin:50% 28%;animation:hLift 3.6s ease-in-out infinite}' +
+    '.m-film{overflow:hidden}.m-film img{width:4000%!important;object-fit:fill;filter:none;animation:hFilm 6.5s steps(40) infinite}' +
+    '@keyframes hLift{0%,25%,85%,100%{transform:rotateX(0)}48%,62%{transform:rotateX(74deg)}}@keyframes hFilm{to{transform:translateX(-100%)}}' +
+    '.m-knob{animation:hKnob 3.6s ease-in-out infinite}' +
     /* Premium MD turns 360: the rod is round so it stays, its two brackets go round it (behind, then in front) */
     '.m-tilt{transform:rotate(14deg)}.h3-tab.on .m-tilt{transform:rotate(14deg) scale(1.08)!important}.m-orb,.m-orb2{animation:hOrb 4s linear infinite}.m-orb2{animation-name:hOrb,hFront;animation-duration:4s;animation-timing-function:linear,step-end;animation-iteration-count:infinite}' +
     '@keyframes hOrb{0%{transform:scaleX(1)}8.33%{transform:scaleX(.866)}16.67%{transform:scaleX(.5)}25%{transform:scaleX(0)}33.33%{transform:scaleX(-.5)}41.67%{transform:scaleX(-.866)}50%{transform:scaleX(-1)}58.33%{transform:scaleX(-.866)}66.67%{transform:scaleX(-.5)}75%{transform:scaleX(0)}83.33%{transform:scaleX(.5)}91.67%{transform:scaleX(.866)}100%{transform:scaleX(1)}}' +
@@ -111,8 +116,6 @@
     '@keyframes hDraw{0%,35%,85%,100%{transform:none}55%,65%{transform:translateY(4px) scale(1.14)}}' +
     '@keyframes hSlide{0%,30%,90%,100%{transform:none}48%{transform:translateX(-6px)}70%{transform:translateX(6px)}}' +
     '@keyframes hPush{0%,40%,80%,100%{transform:none}50%,62%{transform:translate(4px,-3px)}}' +
-    '@keyframes hSwing{0%,30%,100%{transform:rotate(0)}42%{transform:rotate(14deg)}56%{transform:rotate(-11deg)}70%{transform:rotate(7deg)}84%{transform:rotate(-3deg)}}' +
-    '@keyframes hTurn{0%,30%,100%{transform:none}50%{transform:scaleX(.72)}70%{transform:scaleX(1.04)}}' +
     '@keyframes hKnob{0%,30%,85%,100%{transform:rotate(0)}50%,62%{transform:rotate(38deg)}}' +
     '@media (prefers-reduced-motion: reduce){.h3-i img{animation:none!important}}' +
     'body.u-home header.g-scrolled .h3-tab svg{height:0;width:0;opacity:0}' +
