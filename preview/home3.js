@@ -37,7 +37,7 @@
     [/ss cabinet/i, 'sshandle', 'draw'], [/commercial/i, 'commercial', 'draw'], [/^cabinet/i, 'zinchandle', 'draw'],
     [/kadi/i, 'kadi', ''], [/concealed/i, 'concealed', 'slide'], [/lock/i, 'lock', 'push'],
     [/sofa/i, 'sofa360', ''], [/profile/i, 'profile', 'draw'], [/long handle/i, 'long', 'draw'],
-    [/ss knob/i, 'ssknob', 'knob'], [/metal knob/i, 'metalknob', 'knob']
+    [/bath/i, 'bath', ''], [/ss knob/i, 'ssknob', 'knob'], [/metal knob/i, 'metalknob', 'knob']
   ];
   var MAP = [[/concealed/i, '#ECF4EC'], [/mortise/i, '#F1EEF8'], [/kadi/i, '#EAF2FA'],
     [/cabinet|commercial/i, '#FAEFE6'], [/main door/i, '#F3F0E6'], [/sofa/i, '#F5EEF1'],
@@ -51,6 +51,7 @@
     if (m && m[1] === 'zinc') return '<div class="h3-i"><img alt="" src="ic/zincplate.webp?v=1"><img alt="" class="m-zinc"' + d + ' src="ic/zinclever.webp?v=1"></div>';
     if (m && m[1] === 'pm360') return '<div class="h3-i m-tilt"><img alt="" class="m-orb" src="ic/pmarm.webp?v=1"><img alt="" src="ic/pmrod.webp?v=1"><img alt="" class="m-orb2" src="ic/pmarm.webp?v=1"></div>';
     if (m && m[1] === 'kadi') return '<div class="h3-i m-3d"><img alt="" class="m-lift" src="ic/kadiring.webp?v=1"><img alt="" src="ic/kadibar.webp?v=1"></div>';
+    if (m && m[1] === 'bath') return '<div class="h3-i m-3d"><img alt="" class="m-lift m-ring" src="ic/bathring.webp?v=1"><img alt="" src="ic/bathhub.webp?v=1"></div>';
     if (m && m[1] === 'sofa360') return '<div class="h3-i m-film"><img alt="" src="ic/sofa360.webp?v=1"></div>';
     if (m) return '<div class="h3-i"><img alt="" class="m-' + m[2] + '"' + d + ' src="ic/' + m[1] + '.webp?v=2"></div>';
     var p = prods(name)[0];
@@ -104,6 +105,7 @@
     '.m-slide{animation:hSlide 3.6s ease-in-out infinite}.m-push{animation:hPush 3.6s ease-in-out infinite}' +
     /* Kadi: bar stays fixed, ring lifts up from it. Sofa leg: 40-frame strip, all sides + top + bottom */
     '.m-3d{perspective:130px}.h3-i .m-lift{transform-origin:50% 28%;animation:hLift 3.6s ease-in-out infinite}' +
+    '.h3-i .m-ring{transform-origin:50% 24%;animation-name:hRing}@keyframes hRing{0%,25%,85%,100%{transform:rotateX(0)}48%,62%{transform:rotateX(52deg)}}' +
     '.m-film{overflow:hidden}.m-film img{width:4000%!important;object-fit:fill;filter:none;animation:hFilm 6.5s steps(40) infinite}' +
     '@keyframes hLift{0%,25%,85%,100%{transform:rotateX(0)}48%,62%{transform:rotateX(74deg)}}@keyframes hFilm{to{transform:translateX(-100%)}}' +
     '.m-knob{animation:hKnob 3.6s ease-in-out infinite}' +
