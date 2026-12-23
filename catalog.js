@@ -125,7 +125,11 @@ function gallery() {
   box.setAttribute("data-g", "1"); box.style.position = "relative";
   var dots = document.createElement("div");
   dots.style.cssText = "position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;pointer-events:none";
-  function show(n) { k = (n + 2) % 2; im.src = pics[k];
+  /* 23 Dec 2026 se 2nd photo = asli (real) photo; uske pehle wali 2nd photos par label nahi */
+  var up = /\/2-(\d{13})\./.exec(u2), real = !!up && +up[1] > 1797997000000, tag = document.createElement("div");
+  tag.style.cssText = "position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(20,17,12,.82);color:#F2D98A;font-size:12px;font-weight:700;pointer-events:none;z-index:3";
+  if (real) box.appendChild(tag);
+  function show(n) { k = (n + 2) % 2; im.src = pics[k]; tag.textContent = k ? "📷 असली फोटो" : "असली फोटो देखें →";
     dots.innerHTML = pics.map(function (_, i) { return '<span style="width:7px;height:7px;border-radius:50%;background:' + (i === k ? "#C8A84A" : "rgba(0,0,0,.25)") + '"></span>'; }).join(""); }
   box.appendChild(dots); show(0);
   box.addEventListener("click", function () { show(k + 1); });

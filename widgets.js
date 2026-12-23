@@ -1,5 +1,5 @@
-/* widgets.js — slim animated widget cards on the home screen (PREVIEW only, Dec 17 2026).
-   Loaded by one line after home2.js in preview/index.html. Remove that line to take it away.
+/* widgets.js — slim animated widget cards on the home screen (live Dec 23 2026).
+   Loaded by one line after home2.js in index.html. Remove that line to take it away.
    Replaces the one-line LIVE STOCK bar with one short row of cards (about 116px tall):
    New launch (showroom turntable), Live stock, Bestseller, 50% OFF.
    Each card turns its product photo through different angles (CSS 3D only, no video) and
@@ -57,6 +57,9 @@
     /* Offer */
     '.w-of{background:linear-gradient(135deg,#FCEFE6,#F5D9C6);border-color:#EFD3BF}' +
     '.w-of .w-tg{color:#B4532A}.w-of .w-nm small{font-size:12px;font-weight:800;letter-spacing:.04em}.w-of .w-nm{font-size:24px;color:#1C1A16;letter-spacing:-.02em;white-space:nowrap}.w-of .w-mt{color:#7A4A2E;opacity:1}' +
+    /* Dealer card (last) */
+    '.w-dl{background:linear-gradient(135deg,#2A2620,#14110C);border-color:#4A3E22;color:#fff}.w-dl .w-tg{color:#E3C262}.w-dl .w-nm{font-size:19px;color:#fff}.w-dl .w-mt{color:#E3C262;opacity:1}' +
+    '.w-lg{flex:0 0 70px;display:flex;align-items:center;justify-content:center}.w-lg img{width:56px!important;height:auto!important}' +
     '.w-pg{display:flex;gap:3px;margin-top:6px;height:2px}' +
     '.w-pg b{flex:0 0 14px;height:2px;border-radius:2px;background:rgba(0,0,0,.12);overflow:hidden;position:relative}' +
     '.w-pg b.on:after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:left;animation:wbar 4s linear forwards}' +
@@ -123,7 +126,8 @@
     if (old) old.remove();
     timers.forEach(clearInterval); timers = [];
     box = document.createElement('div'); box.id = 'h2w'; box.setAttribute('data-s', sg);
-    box.innerHTML = card('w-new', 'NEW LAUNCH', 'sheet') + card('w-lv', 'LIVE STOCK', 'live') + card('w-bs', 'BESTSELLER', 'sheet') + card('w-of', 'DEALER OFFER', 'cat');
+    box.innerHTML = card('w-new', 'NEW LAUNCH', 'sheet') + card('w-lv', 'LIVE STOCK', 'live') + card('w-bs', 'BESTSELLER', 'sheet') + card('w-of', 'DEALER OFFER', 'cat') +
+      '<button type="button" class="w-c w-dl" data-w="dealer"><div class="w-tx"><div class="w-tg"><i></i>DEALERSHIP</div><div class="w-nm">डीलर बनिए</div><div class="w-mt">WhatsApp karein</div></div><div class="w-lg"><img alt="" src="logo-mark.png"></div><span class="w-gl"></span></button>';
     lv.parentNode.insertBefore(box, lv.nextSibling);
     var cs = box.children;
     /* New launch: premium main door first (Maharaja has 2 angles), then other new products */
@@ -151,6 +155,7 @@
     box.addEventListener('click', function (e) {
       var c = e.target.closest('.w-c'); if (!c) return; e.stopPropagation();
       var w = c.getAttribute('data-w');
+      if (w === 'dealer') { window.open('https://wa.me/919913235199?text=' + encodeURIComponent('Namaste AADHAYA Hardware, mujhe aapki dealership ke baare me jaankari chahiye.\n\nNaam: \nFirm: \nCity: '), '_blank', 'noopener'); return; }
       if (w === 'live') { var l = document.querySelector('#uLive .u-lvt'); if (l) l.click(); return; }
       if (w === 'cat') {
         var n = c.getAttribute('data-cat'), t = [].filter.call(document.querySelectorAll('[data-h2cat]'), function (b) { return b.getAttribute('data-h2cat') === n; })[0];

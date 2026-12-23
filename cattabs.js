@@ -23,7 +23,7 @@
     document.documentElement.classList.add('cton');
     if (!tb.querySelector('.ct-fav')) {
       var f = document.createElement('button'); f.type = 'button'; f.className = 'h3-tab ct-fav';
-      f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Favourites</span>';
+      f.innerHTML = '<svg viewBox="0 0 24 24" fill="#E0242F" stroke="#E0242F" stroke-width="1.7" stroke-linejoin="round" style="color:#E0242F"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Favourites</span>';
       tb.appendChild(f);
     }
     var home = document.body.classList.contains('u-home');

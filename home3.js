@@ -1,5 +1,5 @@
-/* home3.js — quick-commerce style home (PREVIEW only, Dec 20 2026).
-   Loaded by one line after zoom.js in preview/index.html. Remove that line to take it away.
+/* home3.js — quick-commerce style home (live Dec 20 2026; live icons Dec 23 2026).
+   Loaded by one line after zoom.js in index.html. Remove that line to take it away.
    On the home screen only:
    - warm gold header with the Rajkot line, rotating search hint ("48 hours" line removed Dec 20, his ask)
    - row of category icon tabs (All + every range) inside the header, in place of the chip row
@@ -28,19 +28,16 @@
     ['Cabinet & furniture', /cabinet|kadi|concealed|commercial|profile|long handle|sofa/i],
     ['Knobs, bath & more', /./]
   ];
-  /* simple line icons, drawn for each kind of range */
-  var ICONS = [
-    [/mortise/i, '<rect x="5.5" y="2.5" width="7.5" height="19" rx="3.75"/><circle cx="9.25" cy="8" r="1.7"/><path d="M11 8h9.5" stroke-width="2.6"/><circle cx="9.25" cy="15" r="1.1"/><path d="M9.25 16.1v2.2"/>'],
-    [/main door/i, '<path d="M8 3v18M8 5.5h6v13H8"/>'],
-    [/lock/i, '<rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="9" r="1.6"/><path d="M12 13v4"/>'],
-    [/concealed/i, '<rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M7 12h10"/>'],
-    [/kadi/i, '<path d="M5 8v3a4 4 0 004 4h6a4 4 0 004-4V8"/>'],
-    [/knob/i, '<circle cx="12" cy="9" r="5"/><path d="M10 14v5h4v-5"/>'],
-    [/sofa/i, '<path d="M4 6h16M9 6l1.5 13h3L15 6"/>'],
-    [/profile/i, '<path d="M3 9h18v3H3zM3 16h18"/>'],
-    [/bath/i, '<path d="M4 12h16v1.5a5 5 0 01-5 5H9a5 5 0 01-5-5V12zM6.5 12V6.5a2 2 0 014 0"/>'],
-    [/access/i, '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
-    [/./, '<path d="M3 11h18"/><path d="M6.5 11v4M17.5 11v4"/>']
+  /* live product icons (Dec 23 2026, his ask): real product cut-outs from ic/, each moving the way the
+     product is used — mortise lever goes down and up, main door is pulled, concealed slides, knob turns.
+     [match, file, move]. A range without a cut-out shows the photo of its first product. */
+  var LIVE = [
+    [/ss mortise/i, 'ssmortise', 'lever'], [/zinc mortise/i, 'zinc', ''],
+    [/premium main door/i, 'pm360', ''], [/main door/i, 'ssmd', 'pull'],
+    [/ss cabinet/i, 'sshandle', 'draw'], [/commercial/i, 'commercial', 'draw'], [/^cabinet/i, 'zinchandle', 'draw'],
+    [/kadi/i, 'kadi', ''], [/concealed/i, 'concealed', 'slide'], [/lock/i, 'lock', 'push'],
+    [/sofa/i, 'sofa360', ''], [/profile/i, 'profile', 'draw'], [/long handle/i, 'long', 'draw'],
+    [/bath/i, 'bath', ''], [/ss knob/i, '#AH-SSK-N1', 'knob'], [/metal knob/i, 'metalknob', 'knob']
   ];
   var MAP = [[/concealed/i, '#ECF4EC'], [/mortise/i, '#F1EEF8'], [/kadi/i, '#EAF2FA'],
     [/cabinet|commercial/i, '#FAEFE6'], [/main door/i, '#F3F0E6'], [/sofa/i, '#F5EEF1'],
@@ -49,23 +46,43 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function im(code) { try { return IMG[code] || code + '.jpg'; } catch (e) { return code + '.jpg'; } }
   function pick(re, list, d) { for (var i = 0; i < list.length; i++) if (list[i][0].test(re)) return list[i][1]; return d; }
-  /* colourful icons (his ask Dec 20): SS Mortise = steel plate + gold lever, Premium MD = black-gold pull */
-  var DEF = '<defs><linearGradient id="h3gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".5" stop-color="#B9BEC6"/><stop offset="1" stop-color="#7E848D"/></linearGradient>' +
-    '<linearGradient id="h3gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE7A6"/><stop offset=".55" stop-color="#D9A73E"/><stop offset="1" stop-color="#9C6E17"/></linearGradient></defs>';
-  var COLOR = [
-    [/ss mortise/i, '<rect x="5" y="2" width="8.5" height="20" rx="4.25" fill="url(#h3gS)" stroke="#6E737B" stroke-width=".8"/>' +
-      '<rect x="9" y="6.4" width="12.5" height="3.6" rx="1.8" fill="url(#h3gG)" stroke="#8A6214" stroke-width=".6"/>' +
-      '<circle cx="9.25" cy="8.2" r="2.5" fill="url(#h3gG)" stroke="#8A6214" stroke-width=".6"/>' +
-      '<circle cx="9.25" cy="15" r="1.25" fill="#2A2620"/><rect x="8.6" y="15.6" width="1.3" height="3" rx=".6" fill="#2A2620"/>'],
-    [/premium main door/i, '<rect x="5" y="2" width="4.2" height="4.2" rx="1.2" fill="#1C1A16"/><rect x="5" y="17.8" width="4.2" height="4.2" rx="1.2" fill="#1C1A16"/>' +
-      '<rect x="8.4" y="3.3" width="4" height="1.6" fill="#1C1A16"/><rect x="8.4" y="19.1" width="4" height="1.6" fill="#1C1A16"/>' +
-      '<rect x="11.6" y="1.8" width="5.6" height="20.4" rx="2.8" fill="url(#h3gG)" stroke="#8A6214" stroke-width=".6"/>' +
-      '<path d="M14.4 4.5v15" stroke="#FFF4D0" stroke-width=".9" stroke-linecap="round" opacity=".8"/>']
-  ];
-  function icon(name) {
-    var c = pick(name, COLOR, '');
-    if (c) return '<svg viewBox="0 0 24 24">' + DEF + c + '</svg>';
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + pick(name, ICONS, '') + '</svg>';
+  function icon(name, i) {
+    var m = LIVE.filter(function (x) { return x[0].test(name); })[0], d = ' style="animation-delay:' + (i % 5) * 0.45 + 's"';
+    if (m && m[1] === 'zinc') return '<div class="h3-i"><img alt="" src="ic/zincplate.webp?v=1"><img alt="" class="m-zinc"' + d + ' src="ic/zinclever.webp?v=1"></div>';
+    if (m && m[1] === 'pm360') return '<div class="h3-i m-tilt"><img alt="" class="m-orb" src="ic/pmarm.webp?v=1"><img alt="" src="ic/pmrod.webp?v=1"><img alt="" class="m-orb2" src="ic/pmarm.webp?v=1"></div>';
+    if (m && m[1] === 'kadi') return '<div class="h3-i m-3d"><img alt="" class="m-lift" src="ic/kadiring.webp?v=1"><img alt="" src="ic/kadibar.webp?v=1"></div>';
+    if (m && m[1] === 'bath') return '<div class="h3-i m-3d"><img alt="" class="m-lift m-ring" src="ic/bathring.webp?v=1"><img alt="" src="ic/bathhub.webp?v=1"></div>';
+    if (m && m[1] === 'sofa360') return '<div class="h3-i m-film"><img alt="" src="ic/sofa360.webp?v=1"></div>';
+    if (m && m[1].charAt(0) !== '#') return '<div class="h3-i"><img alt="" class="m-' + m[2] + '"' + d + ' src="ic/' + m[1] + '.webp?v=2"></div>';
+    var p = prods(name)[0];
+    return '<div class="h3-i"><img alt="" class="m-' + (m ? m[2] : 'draw') + ' h3-ph" data-ph="' + esc(m ? m[1].slice(1) : p ? p.code : '') + '"' + d + '></div>';
+  }
+  /* icon from a product's own live photo: its white margin is trimmed off so the product fills the icon */
+  function dbPhoto(code) {
+    try { var c = JSON.parse(localStorage.getItem('aad_dbcat_v3') || 'null'), h = (c && c.rows || []).filter(function (x) { return x.code === code; })[0]; return h && h.image_url || ''; } catch (e) { return ''; }
+  }
+  function photos() {
+    var todo = document.querySelectorAll('#h3tb img[data-ph]'); if (!todo.length) return;
+    [].forEach.call(todo, function (el) {
+      var u = dbPhoto(el.getAttribute('data-ph')) || im(el.getAttribute('data-ph')); if (!u || el.getAttribute('data-u') === u) return;
+      el.setAttribute('data-u', u);
+      var plain = function () { el.onerror = function () { el.style.visibility = 'hidden'; }; el.onload = function () { el.style.visibility = ''; }; el.src = u; };
+      var g = new Image(); g.crossOrigin = 'anonymous'; g.onerror = plain;
+      g.onload = function () {
+        try {
+          var k = Math.min(1, 300 / Math.max(g.naturalWidth, g.naturalHeight)), w = Math.round(g.naturalWidth * k), h = Math.round(g.naturalHeight * k);
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(g, 0, 0, w, h);
+          var d = x.getImageData(0, 0, w, h).data, a = w, b = h, e = 0, f = 0, i, j, q;
+          for (j = 0; j < h; j++) for (i = 0; i < w; i++) { q = (j * w + i) * 4; if (Math.min(d[q], d[q + 1], d[q + 2]) < 215) { if (i < a) a = i; if (i > e) e = i; if (j < b) b = j; if (j > f) f = j; } }
+          if (e <= a || f <= b) return plain();
+          var t = document.createElement('canvas'); t.width = e - a + 5; t.height = f - b + 5;
+          var y = t.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, t.width, t.height); y.drawImage(c, a, b, e - a + 1, f - b + 1, 2, 2, e - a + 1, f - b + 1);
+          el.style.visibility = ''; el.src = t.toDataURL('image/jpeg', .9);
+        } catch (z) { plain(); }
+      };
+      g.src = u + (u.indexOf('supabase.co') > -1 ? '?ic=1' : '');
+    });
   }
   function off(name) { try { return DISC_CATS.indexOf(name) > -1; } catch (e) { return false; } }
   function rank(p) { return (p.bestseller ? 4 : 0) + (p.featured ? 2 : 0) + (p.isNew ? 1 : 0); }
@@ -104,16 +121,41 @@
     'body.u-home #h3tb{display:flex;gap:2px;overflow-x:auto;margin:10px -16px 0;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
     '#h3tb::-webkit-scrollbar{display:none}' +
     '.h3-tab{flex:0 0 auto;min-width:64px;border:0;background:none;font:inherit;color:#4A4232;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 8px 9px;position:relative;cursor:pointer}' +
-    '.h3-tab svg{width:27px;height:27px;transition:height .25s,width .25s,opacity .2s}' +
+    '.h3-tab{justify-content:flex-end}.h3-tab svg{width:30px;height:30px;margin:8px 0;transition:height .25s,width .25s,margin .25s,opacity .2s}' +
+    '.h3-i{width:46px;height:46px;position:relative;transition:height .25s,opacity .2s}' +
+    '.h3-i img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,0,.22))}' +
+    '.h3-i .h3-ph{mix-blend-mode:multiply;filter:none}' +
+    'header.g-scrolled .h3-i{height:0;opacity:0;overflow:hidden}header.g-scrolled .h3-i img{animation:none!important}header.g-scrolled .h3-tab svg{margin:0!important}' +
+    '.m-lever{transform-origin:18% 47%;animation:hLever 3.6s ease-in-out infinite}' +
+    '.m-zinc{transform-origin:39.5% 34.8%;animation:hLever 3.6s ease-in-out infinite}' +
+    '.m-pull{animation:hPull 3.6s ease-in-out infinite}.m-draw{animation:hDraw 3.6s ease-in-out infinite}' +
+    '.m-slide{animation:hSlide 3.6s ease-in-out infinite}.m-push{animation:hPush 3.6s ease-in-out infinite}' +
+    /* Kadi: bar stays fixed, ring lifts up from it. Sofa leg: 40-frame strip, all sides + top + bottom */
+    '.m-3d{perspective:130px}.h3-i .m-lift{transform-origin:50% 28%;animation:hLift 3.6s ease-in-out infinite}' +
+    '.h3-i .m-ring{transform-origin:50% 24%;animation-name:hRing}@keyframes hRing{0%,25%,85%,100%{transform:rotateX(0)}48%,62%{transform:rotateX(52deg)}}' +
+    '.m-film{overflow:hidden}.m-film img{width:4000%!important;object-fit:fill;filter:none;animation:hFilm 6.5s steps(40) infinite}' +
+    '@keyframes hLift{0%,25%,85%,100%{transform:rotateX(0)}48%,62%{transform:rotateX(74deg)}}@keyframes hFilm{to{transform:translateX(-100%)}}' +
+    '.m-knob{animation:hKnob 3.6s ease-in-out infinite}' +
+    /* Premium MD turns 360: the rod is round so it stays, its two brackets go round it (behind, then in front) */
+    '.m-tilt{transform:rotate(14deg)}.h3-tab.on .m-tilt{transform:rotate(14deg) scale(1.08)!important}.m-orb,.m-orb2{animation:hOrb 4s linear infinite}.m-orb2{animation-name:hOrb,hFront;animation-duration:4s;animation-timing-function:linear,step-end;animation-iteration-count:infinite}' +
+    '@keyframes hOrb{0%{transform:scaleX(1)}8.33%{transform:scaleX(.866)}16.67%{transform:scaleX(.5)}25%{transform:scaleX(0)}33.33%{transform:scaleX(-.5)}41.67%{transform:scaleX(-.866)}50%{transform:scaleX(-1)}58.33%{transform:scaleX(-.866)}66.67%{transform:scaleX(-.5)}75%{transform:scaleX(0)}83.33%{transform:scaleX(.5)}91.67%{transform:scaleX(.866)}100%{transform:scaleX(1)}}' +
+    '@keyframes hFront{0%{opacity:0}50%{opacity:1}100%{opacity:0}}' +
+    '@keyframes hLever{0%,30%,78%,100%{transform:rotate(0)}46%,58%{transform:rotate(30deg)}}' +
+    '@keyframes hPull{0%,35%,85%,100%{transform:none}55%,65%{transform:translateX(5px) scale(1.12)}}' +
+    '@keyframes hDraw{0%,35%,85%,100%{transform:none}55%,65%{transform:translateY(4px) scale(1.14)}}' +
+    '@keyframes hSlide{0%,30%,90%,100%{transform:none}48%{transform:translateX(-6px)}70%{transform:translateX(6px)}}' +
+    '@keyframes hPush{0%,40%,80%,100%{transform:none}50%,62%{transform:translate(4px,-3px)}}' +
+    '@keyframes hKnob{0%,30%,85%,100%{transform:rotate(0)}50%,62%{transform:rotate(38deg)}}' +
+    '@media (prefers-reduced-motion: reduce){.h3-i img{animation:none!important}}' +
     'body.u-home header.g-scrolled .h3-tab svg{height:0;width:0;opacity:0}' +
     '.h3-tab span{font-size:12.5px;font-weight:600;white-space:nowrap}' +
     '.h3-tab.on{color:#1C1A16}.h3-tab.on span{font-weight:800}' +
     '.h3-tab.on:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3.5px;border-radius:3px 3px 0 0;background:#1C1A16}' +
-    '.h3-tab.on svg{color:#B8862A}' +
+    '.h3-tab.on svg{color:#B8862A}.h3-tab.on .h3-i{transform:scale(1.08)}' +
     /* layout: widgets + rows of home2 and the new blocks as one column */
     'body.u-home .u-hero{display:flex;flex-direction:column}' +
     'body.u-home #h2{display:contents}' +
-    'body.u-home #h2>*{order:5}body.u-home #h3a{order:1}body.u-home #h2>#h2w{order:2}body.u-home #h3b{order:3}' +
+    'body.u-home #h2>*{order:5}body.u-home #h2>#h2w{order:1}body.u-home #h3a{order:2}body.u-home #h3b{order:3}' +
     'body.u-home #h2 .h3-gone{display:none!important}' +
     '#h3a,#h3b{color:#1C1A16;font-family:inherit}' +
     '.h3-h{font-size:20px;font-weight:900;letter-spacing:-.015em;margin:14px 2px 14px}' +
@@ -162,7 +204,7 @@
     }
     tb.setAttribute('data-sig', sig);
     tb.innerHTML = '<button type="button" class="h3-tab on" data-h3tab=""><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>All</span></button>' +
-      list.map(function (n) { return '<button type="button" class="h3-tab" data-h3tab="' + esc(n) + '">' + icon(n) + '<span>' + esc(TAB[n] || n) + '</span></button>'; }).join('');
+      list.map(function (n, i) { return '<button type="button" class="h3-tab" data-h3tab="' + esc(n) + '">' + icon(n, i) + '<span>' + esc(TAB[n] || n) + '</span></button>'; }).join('');
   }
 
   /* rotating search hint, only while the box is empty and not in use */
@@ -240,7 +282,7 @@
     });
   }
 
-  function run() { try { header(); body(); } catch (e) {} if (document.querySelector('#h3a')) document.documentElement.classList.add('h3ok'); }
+  function run() { try { header(); photos(); body(); } catch (e) {} if (document.querySelector('#h3a')) document.documentElement.classList.add('h3ok'); }
   var tm;
   new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(run, 90); })
     .observe(document.body, { childList: true, subtree: true });

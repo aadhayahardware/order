@@ -39,7 +39,6 @@
       if (seen) seen.add(card); else card.__sw = 1;
       var first = im.getAttribute('src');
       var pics = [P1[code] || first, P2[code]];
-      var pre = new Image(); pre.src = pics[1];
       im.classList.add('sw-img');
       var box = im.parentNode; if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
       var dots = document.createElement('div'); dots.className = 'sw-dots'; dots.innerHTML = '<i class="on"></i><i></i>';
@@ -49,7 +48,7 @@
     });
   }
   var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { for (var i = 0; i < cards.length; i++) if (cards[i].card === e.target) cards[i].vis = e.isIntersecting; });
+    es.forEach(function (e) { for (var i = 0; i < cards.length; i++) if (cards[i].card === e.target) { cards[i].vis = e.isIntersecting; if (e.isIntersecting && !cards[i].pre) { cards[i].pre = new Image(); cards[i].pre.src = cards[i].pics[1]; } } });
   }, { threshold: 0.3 }) : null;
 
   function flip(c) {
