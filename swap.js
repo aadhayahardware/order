@@ -38,10 +38,10 @@
       var im = card.querySelector('img'); if (!im) return;
       if (seen) seen.add(card); else card.__sw = 1;
       var first = im.getAttribute('src');
-      var pics = [P1[code] || first, P2[code]];
+      var pics = [P1[code] || first, P2[code]].concat((window.AAD_MORE || {})[code] || []);
       im.classList.add('sw-img');
       var box = im.parentNode; if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
-      var dots = document.createElement('div'); dots.className = 'sw-dots'; dots.innerHTML = '<i class="on"></i><i></i>';
+      var dots = document.createElement('div'); dots.className = 'sw-dots'; dots.innerHTML = pics.map(function (_, i) { return i ? '<i></i>' : '<i class="on"></i>'; }).join('');
       box.appendChild(dots);
       cards.push({ card: card, im: im, pics: pics, k: 0, dots: dots, next: Date.now() + 2000 + Math.random() * 2500, vis: false });
       if (io) io.observe(card);

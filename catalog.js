@@ -15,6 +15,8 @@ var URL = "https://rtgfbovemrxfsiflwmvp.supabase.co/rest/v1/v_public_catalog" +
   "&finishes=neq.%5B%5D&order=sort_order.asc";
 var KEY = "sb_publishable_BjpMZA25KLEHoDiX1FYZmA_W_7XBwjN";
 var CK = "aad_dbcat_v3"; /* v3: Door Stoppers + General + accessories → Accessories, naye codes */
+/* 3rd photo onwards (DB has 2 photo slots): code -> [files in this repo]. swap.js reads it too. */
+var MORE = window.AAD_MORE = { "AH-WM-KB-006": ["AH-WM-KB-006-3.jpg"] };
 var PH = {}, PH2 = {}, DBC = {}; /* code -> uploaded photo URL (accounting app se) */
 
 /* Nayi category ki tagline + 50% OFF wali categories */
@@ -121,7 +123,7 @@ function gallery() {
   var code = (document.getElementById("shCode") || {}).textContent || ""; var u2 = PH2[code];
   if (!u2) return;
   var im = box.querySelector("img"); if (!im) return;
-  var pics = [PH[code] || im.getAttribute("src"), u2], k = 0;
+  var pics = [PH[code] || im.getAttribute("src"), u2].concat(MORE[code] || []), k = 0;
   box.setAttribute("data-g", "1"); box.style.position = "relative";
   var dots = document.createElement("div");
   dots.style.cssText = "position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;pointer-events:none";
@@ -129,7 +131,7 @@ function gallery() {
   var up = /\/2-(\d{13})\./.exec(u2), real = !!up && +up[1] > 1797997000000, tag = document.createElement("div");
   tag.style.cssText = "position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(20,17,12,.82);color:#F2D98A;font-size:12px;font-weight:700;pointer-events:none;z-index:3";
   if (real) box.appendChild(tag);
-  function show(n) { k = (n + 2) % 2; im.src = pics[k]; tag.textContent = k ? "📷 असली फोटो" : "असली फोटो देखें →";
+  function show(n) { k = (n + pics.length) % pics.length; im.src = pics[k]; tag.textContent = k ? "📷 असली फोटो" : "असली फोटो देखें →";
     dots.innerHTML = pics.map(function (_, i) { return '<span style="width:7px;height:7px;border-radius:50%;background:' + (i === k ? "#C8A84A" : "rgba(0,0,0,.25)") + '"></span>'; }).join(""); }
   box.appendChild(dots); show(0);
   box.addEventListener("click", function () { show(k + 1); });
