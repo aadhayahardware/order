@@ -1,10 +1,12 @@
-/* AADHAYA order app — owner visitor counter (visitcount.js) v2 — iPhone: poora message/link paste karo to bhi
+/* AADHAYA order app — owner visitor counter (visitcount.js) v4 — owner ke apne phone ginti me nahi: sahi code wala
+   phone apna visitor id bhejta hai, server use ginti se bahar rakhta hai (sirf bahar ke log dikhte hain);
+   v2 — iPhone: poora message/link paste karo to bhi
    code khud nikal leta hai, "Aad-" (bada A) bhi chalta hai, aur prompt ki jagah apna chhota box + Paste button;
    v1 — 24 Dec 2026, Yatin ke kehne par
    Sirf owner ke phone par (wahi owner check jo share.js me hai): home par header ke neeche ek line —
      Aaj ke visitors: 5 log · 14 baar khula
-   "log" = aaj app kholne wale alag-alag phone/computer, number saved ho ya na ho (accounts app ke
-   Visitors page wali hi ginti, India time se aaj). Line dabao → ginti taaza.
+   "log" = aaj app kholne wale alag-alag phone/computer, number saved ho ya na ho, India time se aaj.
+   Accounts app ka Visitors page sabko ginta hai, yahan owner ke phone nahi ginte. Line dabao → ginti taaza.
    Ginti Supabase app_visits_today(p_key) se aati hai: server owner code khud jaanchta hai aur sirf do
    number deta hai — kisi ka naam/number nahi. Dealer ke phone par yeh file turant ruk jaati hai.
    Hatana ho to: index.html se iski <script> line hata dijiye. */
@@ -109,7 +111,7 @@ function load() {
   busy = true;
   fetch(RPC, { method: "POST", cache: "no-store",
     headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_key: code }) })
+    body: JSON.stringify({ p_key: code, p_vid: get("aad_vid") }) })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) {
       busy = false;
