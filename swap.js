@@ -2,7 +2,7 @@
    "जिस प्रोडक्ट का फोटो एक से ज़्यादा लगा हुआ है, वो अपने आप स्वैप होता रहे").
    Loaded by one line after home3.js in index.html; remove that line to stop it.
    Works on product cards (.pc) and home rows (.h2-c). The 2nd photo comes from the accounts app
-   (image2_url, cached by catalog.js). Smooth fade + soft zoom every ~3.5 s, each card at its own time,
+   (image2_url, cached by catalog.js). Smooth fade + soft zoom every ~2.5 s (his ask Dec 24), each card at its own time,
    only while the card is on screen. The product page keeps its own tap / swipe gallery.
    Presentation only: never changes prices, stock, cart or the order. */
 (function () {
@@ -67,7 +67,7 @@
     if (document.hidden) return;
     var now = Date.now();
     cards = cards.filter(function (c) { return c.im.isConnected; });
-    cards.forEach(function (c) { if ((c.vis || !io) && now >= c.next) { c.next = now + 3500 + Math.random() * 1200; flip(c); } });
+    cards.forEach(function (c) { if ((c.vis || !io) && now >= c.next) { c.next = now + 2400; flip(c); } });
   }, 250);
   var tm;
   new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(scan, 150); })
