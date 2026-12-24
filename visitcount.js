@@ -1,4 +1,6 @@
-/* AADHAYA order app — owner visitor counter (visitcount.js) v1 — 24 Dec 2026, Yatin ke kehne par
+/* AADHAYA order app — owner visitor counter (visitcount.js) v2 — iPhone: poora message/link paste karo to bhi
+   code khud nikal leta hai, "Aad-" (bada A) bhi chalta hai, aur prompt ki jagah apna chhota box + Paste button;
+   v1 — 24 Dec 2026, Yatin ke kehne par
    Sirf owner ke phone par (wahi owner check jo share.js me hai): home par header ke neeche ek line —
      Aaj ke visitors: 5 log · 14 baar khula
    "log" = aaj app kholne wale alag-alag phone/computer, number saved ho ya na ho (accounts app ke
@@ -22,11 +24,25 @@ function sha(s) {
     return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
   });
 }
+/* text me se code dhoondho: akela code, link (?owner=…) ya poora copy kiya hua message — sab chalega.
+   iPhone pehla akshar bada kar deta hai (Aad-) aur 0 ki jagah O type ho jata hai, wo bhi theek kar lo */
+function find(t) {
+  var m = String(t || "").replace(/[\u2010-\u2015\u2212]/g, "-").match(/aad-[a-z0-9]{4,40}/gi) || [], out = [];
+  m.slice(0, 6).forEach(function (c) {
+    /* paste me line toot kar agla shabd code se chipak jata hai, isliye chhote tukde bhi dekho */
+    for (var r = c.slice(4); r.length > 3; r = r.slice(0, -1))
+      ["aad-" + r, "aad-" + r.replace(/[oO]/g, "0")].forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
+  });
+  return out;
+}
 /* sahi code ho tabhi is phone me yaad rakho */
-function keep(c) {
-  c = String(c || "").trim();
-  if (!c || c.length > 64) return Promise.resolve(false);
-  return sha(c).then(function (h) { if (h !== HASH) return false; put(CODE, c); put(OWN, HASH); return true; });
+function keep(t) {
+  var list = find(t);
+  if (!list.length) return Promise.resolve(false);
+  return Promise.all(list.map(sha)).then(function (hs) {
+    var i = hs.indexOf(HASH); if (i < 0) return false;
+    put(CODE, list[i]); put(OWN, HASH); return true;
+  });
 }
 
 var el = null, busy = false, last = 0, tries = 0;
@@ -52,9 +68,38 @@ function mount() {
   hd.appendChild(el);
   return true;
 }
+/* chhota code box (iPhone par prompt me poora message paste karne se code galat ho jata tha) */
 function ask() {
-  var c = window.prompt("Owner code"); if (!c) return;
-  keep(c).then(function (ok) { if (ok) load(); else { try { toast("Code galat hai"); } catch (e) {} } });
+  if (document.getElementById("vcBox")) return;
+  var bg = document.createElement("div"); bg.id = "vcBox";
+  bg.style.cssText = "position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:90px 16px 16px;box-sizing:border-box;font-family:inherit";
+  bg.innerHTML = '<div style="width:100%;max-width:360px;background:#fff;color:#1C1A16;border-radius:16px;padding:16px;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.35)">' +
+    '<b style="font-size:16px">Owner code</b><div style="font-size:13px;color:#6B6455;margin:4px 0 10px;line-height:1.4">Code wala poora message copy karke yahan paste kar do, code apne aap mil jayega.</div>' +
+    '<input type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Yahan paste karo" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #D9CBA0;border-radius:10px;background:#fff;color:#1C1A16">' +
+    '<div style="min-height:18px;font-size:13px;color:#B3261E;margin:6px 0"></div>' +
+    '<div style="display:flex;gap:8px"><button type="button" style="flex:1;font:inherit;font-weight:700;font-size:15px;padding:11px;border:0;border-radius:10px;background:#EFE9DA;color:#1C1A16">Band karo</button>' +
+    '<button type="button" style="flex:1;font:inherit;font-weight:700;font-size:15px;padding:11px;border:0;border-radius:10px;background:#C8A84A;color:#1C1A16">Paste</button></div></div>';
+  var inp = bg.querySelector("input"), err = inp.nextSibling, bt = bg.querySelectorAll("button"), paste = bt[1];
+  function close() { bg.remove(); }
+  function check(show) {
+    var t = inp.value;
+    keep(t).then(function (ok) {
+      if (ok) { close(); load(); }
+      else if (show) err.textContent = t.trim() ? "Isme sahi code nahi mila" : "Pehle code wala message copy karo";
+    });
+  }
+  function label() { paste.textContent = inp.value.trim() ? "OK" : "Paste"; }
+  inp.addEventListener("input", function () { err.textContent = ""; label(); check(false); });
+  inp.addEventListener("keydown", function (e) { if (e.key === "Enter") check(true); });
+  bt[0].onclick = close;
+  bg.onclick = function (e) { if (e.target === bg) close(); };
+  paste.onclick = function () {
+    if (inp.value.trim()) { check(true); return; }
+    if (!navigator.clipboard || !navigator.clipboard.readText) { inp.focus(); return; }
+    navigator.clipboard.readText().then(function (t) { inp.value = t || ""; label(); check(true); }).catch(function () { inp.focus(); });
+  };
+  document.body.appendChild(bg);
+  inp.focus();
 }
 function load() {
   if (!isOwner() || !el || busy) return;
@@ -86,9 +131,8 @@ try { v = new URLSearchParams(location.search).get("owner"); } catch (e) {}
 if (v && v !== "off") keep(v).then(function (ok) { if (ok) begin(); });
 document.addEventListener("input", function (e) {
   var t = e.target; if (!t || t.tagName !== "INPUT") return;
-  var c = String(t.value || "").trim();
-  if (c.length < 10 || c.length > 40 || c.indexOf("aad-") !== 0) return;
-  keep(c).then(function (ok) { if (ok) begin(); });
+  if (!/aad/i.test(t.value || "") || (t.closest && t.closest("#vcBox"))) return;
+  keep(t.value).then(function (ok) { if (ok) begin(); });
 }, true);
 
 /* thoda rukkar gino, taaki abhi wali visit bhi ginti me aa jaye (visits.js) */
