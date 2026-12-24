@@ -132,7 +132,11 @@ if (v && v !== "off") keep(v).then(function (ok) { if (ok) begin(); });
 document.addEventListener("input", function (e) {
   var t = e.target; if (!t || t.tagName !== "INPUT") return;
   if (!/aad/i.test(t.value || "") || (t.closest && t.closest("#vcBox"))) return;
-  keep(t.value).then(function (ok) { if (ok) begin(); });
+  keep(t.value).then(function (ok) {
+    if (!ok) return;
+    if (t.value) { t.value = ""; try { t.dispatchEvent(new Event("input", { bubbles: true })); t.blur(); } catch (x) {} } /* search box saaf */
+    begin();
+  });
 }, true);
 
 /* thoda rukkar gino, taaki abhi wali visit bhi ginti me aa jaye (visits.js) */
