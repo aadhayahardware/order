@@ -23,6 +23,8 @@
     'Premium Main Door Handles': 'Premium Main Door', 'Cabinet Handles': 'Zinc Cabinet Handles',
     'Kadi Handle': 'SS Kadi Handles', 'Bathroom Accessories': 'Bath Accessories', 'Zinc Mortise Handles': 'Zinc Mortise Handles'
   };
+  /* photo on the range tile (his pick, Dec 26 2026); other ranges use their first product */
+  var TILE = { 'SS Cabinet Handles': 'AH-SS-052' };
   var GROUPS = [
     ['Door hardware', /mortise|main door|lock/i],
     ['Cabinet & furniture', /cabinet|kadi|concealed|commercial|profile|long handle|sofa/i],
@@ -247,7 +249,7 @@
       var mine = list.filter(function (n) { if (used[n] || !g[1].test(n)) return false; used[n] = 1; return true; });
       if (!mine.length) return '';
       return '<div class="h3-h">' + g[0] + '</div><div class="h3-g">' + mine.map(function (n) {
-        var p = prods(n)[0];
+        var p = TILE[n] ? { code: TILE[n] } : prods(n)[0];
         return '<button type="button" class="h3-t" data-h3cat="' + esc(n) + '"><div class="h3-ti" style="--pst:' + pick(n, MAP, '#F3EFE6') + '">' +
           '<img loading="lazy" alt="" ' + BAD + ' src="' + esc(im(p.code)) + '"></div>' +
           (off(n) ? '<span class="h3-to">50% OFF</span>' : '') +

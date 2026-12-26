@@ -140,12 +140,14 @@ function heroPicks() {
   for (var i = 0; i < pool.length && out.length < 4; i++) { var p = pool[i]; if (!seen[p.category]) { seen[p.category] = 1; out.push(p); } }
   return out;
 }
+/* photo that stands for a range on its tile (his pick, Dec 26 2026); other ranges use their first product */
+var CATPIC = { 'SS Cabinet Handles': 'AH-SS-052' };
 function catTiles(cls) {
   return CATS.map(function (c) {
     var ps = P.filter(function (p) { return p.category === c.name; });
     if (!ps.length) return '';
     var off = false; try { off = DISC_CATS.indexOf(c.name) > -1; } catch (e) {}
-    return '<button type="button" class="u-cat ' + (cls || '') + '" data-cat="' + esc(c.name) + '"><div class="u-ci"><img loading="lazy" alt="" src="' + img(ps[0].code) + '"></div>' +
+    return '<button type="button" class="u-cat ' + (cls || '') + '" data-cat="' + esc(c.name) + '"><div class="u-ci"><img loading="lazy" alt="" src="' + img(CATPIC[c.name] || ps[0].code) + '"></div>' +
       '<div class="u-cn">' + esc(c.name) + '</div>' + (off ? '<span class="u-co">50% OFF</span>' : '') + '</button>';
   }).join('');
 }
