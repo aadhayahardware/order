@@ -38,10 +38,17 @@ function ripple(e) {
   if (RM) return;
   var el = e.target && e.target.closest && e.target.closest(RIP); if (!el) return;
   var cs = getComputedStyle(el); if (cs.position === "static") el.style.position = "relative";
-  if (cs.overflow === "visible" && !el.classList.contains("u-tab")) el.style.overflow = "hidden";
+  /* size / finish buttons carry the stock number on their corner: never clip the button itself,
+     the ripple gets its own clipped layer that goes away with it */
+  var opt = el.classList.contains("opt"), box = el;
+  if (opt) {
+    box = document.createElement("span"); box.setAttribute("aria-hidden", "true");
+    box.style.cssText = "position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none";
+    el.appendChild(box);
+  } else if (cs.overflow === "visible" && !el.classList.contains("u-tab")) el.style.overflow = "hidden";
   var r = el.getBoundingClientRect(), d = document.createElement("span");
   d.className = "g-ripple"; d.style.left = (e.clientX - r.left) + "px"; d.style.top = (e.clientY - r.top) + "px";
-  el.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 650);
+  box.appendChild(d); setTimeout(function () { var x = opt ? box : d; if (x.parentNode) x.parentNode.removeChild(x); }, 650);
 }
 /* sliding lens under the active tab */
 var lens, lastX = null;
