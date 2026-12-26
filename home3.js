@@ -34,7 +34,7 @@
   var LIVE = [
     [/ss mortise/i, 'ssmortise', 'lever'], [/zinc mortise/i, 'zinc', ''],
     [/premium main door/i, 'pm360', ''], [/main door/i, 'ssmd', 'pull'],
-    [/ss cabinet/i, 'sshandle', 'draw'], [/commercial/i, 'commercial', 'draw'], [/^cabinet/i, 'zinchandle', 'draw'],
+    [/ss cabinet/i, 'ssroundc', 'draw'], [/commercial/i, 'commercial', 'draw'], [/^cabinet/i, 'zinchandle', 'draw'],
     [/kadi/i, 'kadi', ''], [/concealed/i, 'concealed', 'slide'], [/lock/i, 'lock', 'push'],
     [/sofa/i, 'sofa360', ''], [/profile/i, 'profile', 'draw'], [/long handle/i, 'long', 'draw'],
     [/bath/i, 'bath', ''], [/ss knob/i, '#AH-SSK-N1', 'knob'], [/metal knob/i, 'metalknob', 'knob']
