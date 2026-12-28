@@ -138,12 +138,16 @@ function gallery() {
   var up = /\/2-(\d{13})\./.exec(u2), real = !!up && +up[1] > 1797997000000, tag = document.createElement("div");
   tag.style.cssText = "position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(20,17,12,.82);color:#F2D98A;font-size:12px;font-weight:700;pointer-events:none;z-index:3";
   if (real) box.appendChild(tag);
-  function show(n) { k = (n + pics.length) % pics.length; im.src = pics[k]; tag.textContent = k ? "📷 असली फोटो" : "असली फोटो देखें →";
+  function show(n) { k = (n + pics.length) % pics.length; im.src = pics[k]; mark(k); }
+  function mark(k) { tag.textContent = k ? "📷 असली फोटो" : "असली फोटो देखें →";
     dots.innerHTML = pics.map(function (_, i) { return '<span style="width:7px;height:7px;border-radius:50%;background:' + (i === k ? "#C8A84A" : "rgba(0,0,0,.25)") + '"></span>'; }).join(""); }
   box.appendChild(dots); show(0);
-  box.addEventListener("click", function () { show(k + 1); });
+  /* slide.js (28 Dec 2026): fade + ungli se swipe. Woh script hata do to neeche wala purana seedha badlav chalta hai */
+  box._gal = { pics: pics, at: function () { return k; }, show: show, mark: mark };
+  if (window.AAD_SLIDE) AAD_SLIDE.ready(box);
+  box.addEventListener("click", function () { if (window.AAD_SLIDE) AAD_SLIDE.click(box); else show(k + 1); });
   var x0 = null;
-  box.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchstart", function (e) { if (!window.AAD_SLIDE) x0 = e.touches[0].clientX; }, { passive: true });
   box.addEventListener("touchend", function (e) { if (x0 === null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) show(k + (d < 0 ? 1 : -1)); x0 = null; });
 }
 function sweep() { swapImgs(document.body); gallery(); deep(); }

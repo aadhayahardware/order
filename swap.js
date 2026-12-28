@@ -19,8 +19,11 @@
 
   var css = document.createElement('style');
   css.textContent =
-    'img.sw-img{transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)!important}' +
-    'img.sw-img.sw-out{opacity:0!important;transform:scale(.94)!important}' +
+    /* 28 Dec 2026: soft cross-fade, 0.8 s ease in and out, no zoom. A second layer (sw-b) holds the next photo. */
+    'img.sw-b.ld{position:absolute!important;inset:0!important;margin:auto!important;opacity:0!important;pointer-events:none;transition:none!important}' +
+    'img.sw-img.sw-f,img.sw-b.ld.sw-f{transition:opacity .8s ease-in-out!important}' +
+    'img.sw-b.ld.sw-f{opacity:1!important}img.sw-img.sw-f.sw-o{opacity:0!important}' +
+    'img.sw-img.sw-n{transition:none!important}' +
     '.sw-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;gap:4px;justify-content:center;pointer-events:none;z-index:3}' +
     '.sw-dots i{width:5px;height:5px;border-radius:50%;background:rgba(0,0,0,.18);transition:background .3s,width .3s}' +
     '.sw-dots i.on{background:#C8A84A;width:12px;border-radius:3px}' +
@@ -55,16 +58,35 @@
   }, { threshold: 0.3 }) : null;
 
   function flip(c) {
-    if (!c.im.isConnected) return;
-    c.k = (c.k + 1) % c.pics.length;
-    var dl = c.dots.children; for (var i = 0; i < dl.length; i++) dl[i].className = i === c.k ? 'on' : '';
-    if (RM) { c.im.src = c.pics[c.k]; return; }
-    c.im.classList.add('sw-out');
-    setTimeout(function () {
-      var done = function () { c.im.classList.remove('sw-out'); };
-      c.im.onload = done; c.im.src = c.pics[c.k];
-      setTimeout(done, 500);
-    }, 430);
+    if (!c.im.isConnected || c.busy) return;
+    var k = (c.k + 1) % c.pics.length, b = c.b, src = c.pics[k];
+    function mark() { c.k = k; var dl = c.dots.children; for (var i = 0; i < dl.length; i++) dl[i].className = i === k ? 'on' : ''; }
+    if (RM) { mark(); c.im.src = src; return; }
+    c.busy = 1;
+    if (!b) {
+      b = c.b = document.createElement('img'); b.className = 'sw-b ld'; b.alt = ''; b.setAttribute('aria-hidden', 'true');
+      c.im.parentNode.insertBefore(b, c.im.nextSibling);
+    }
+    ready(b, src, function (ok) {
+      if (!ok || !c.im.isConnected) { c.busy = 0; return; } /* photo not here yet (slow network): try again next time */
+      setTimeout(mark, 400);
+      /* same shape and plain blend: next photo simply covers the old one; otherwise the old one fades out too */
+      var same = getComputedStyle(b).mixBlendMode === 'normal' && Math.abs(c.im.naturalWidth / c.im.naturalHeight - b.naturalWidth / b.naturalHeight) < .02;
+      void b.offsetWidth; b.classList.add('sw-f'); c.im.classList.add('sw-f'); if (!same) c.im.classList.add('sw-o');
+      setTimeout(function () {
+        c.im.classList.add('sw-n'); c.im.classList.remove('sw-f', 'sw-o');
+        c.im.style.setProperty('opacity', same ? '1' : '0', 'important');
+        ready(c.im, src, function () {
+          c.im.style.removeProperty('opacity'); b.classList.remove('sw-f');
+          setTimeout(function () { c.im.classList.remove('sw-n'); c.busy = 0; }, 60);
+        });
+      }, 830);
+    });
+  }
+  function ready(im, src, cb) { /* run cb once the photo can be shown */
+    var ok = 0, go = function () { if (!ok) { ok = 1; cb(im.complete && im.naturalWidth > 0); } };
+    im.src = src; if (im.decode) im.decode().then(go, go); else im.onload = im.onerror = go;
+    setTimeout(go, 1500);
   }
   setInterval(function () {
     if (document.hidden) return;
