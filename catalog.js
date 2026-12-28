@@ -16,7 +16,14 @@ var URL = "https://rtgfbovemrxfsiflwmvp.supabase.co/rest/v1/v_public_catalog" +
 var KEY = "sb_publishable_BjpMZA25KLEHoDiX1FYZmA_W_7XBwjN";
 var CK = "aad_dbcat_v3"; /* v3: Door Stoppers + General + accessories → Accessories, naye codes */
 /* 3rd photo onwards (DB has 2 photo slots): code -> [files in this repo]. swap.js reads it too. */
-var MORE = window.AAD_MORE = { "AH-WM-KB-006": ["AH-WM-KB-006-3.jpg"] };
+var MORE = window.AAD_MORE = { "AH-WM-KB-006": ["AH-WM-KB-006-3.jpg"],
+  /* Premium Main Door: har finish ki pastel photo (28 Dec 2026, Yatin ke kehne par). -p1 = image2_url, baaki yahan, finishes list ke kram me */
+  "AH-PM-MD-001": ["AH-PM-MD-001-p2.jpg", "AH-PM-MD-001-2.jpg"],
+  "AH-PM-MD-002": ["AH-PM-MD-002-p2.jpg"],
+  "AH-PM-MD-003": ["AH-PM-MD-003-p2.jpg", "AH-PM-MD-003-p3.jpg", "AH-PM-MD-003-p4.jpg"],
+  "AH-PM-MD-004": ["AH-PM-MD-004-p2.jpg", "AH-PM-MD-004-p3.jpg", "AH-PM-MD-004-p4.jpg"],
+  "AH-PM-MD-005": ["AH-PM-MD-005-p2.jpg", "AH-PM-MD-005-p3.jpg"],
+  "AH-PM-MD-006": ["AH-PM-MD-006-p2.jpg"] };
 var PH = {}, PH2 = {}, DBC = {}; /* code -> uploaded photo URL (accounting app se) */
 
 /* Nayi category ki tagline + 50% OFF wali categories */

@@ -8,7 +8,7 @@
 (function () {
   if (window.__aadSwap) return; window.__aadSwap = 1;
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var P1 = {}, P2 = { 'AH-PM-MD-001': 'AH-PM-MD-001-2.jpg' };
+  var P1 = {}, P2 = { 'AH-PM-MD-001': 'AH-PM-MD-001-p1.jpg' };
   function load() {
     try {
       var c = JSON.parse(localStorage.getItem('aad_dbcat_v3') || 'null');
