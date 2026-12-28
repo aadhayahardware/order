@@ -1,8 +1,8 @@
 /* AADHAYA — Exclusive range form (gate.js)  27 Dec 2026, Yatin ke kehne par
    Neeche LOCK list wali category ke RATE aur PHOTO tab tak chhupe rehte hain jab tak visitor
-   naam, firm, city aur mobile number na bhare. Ek phone par ek hi baar.
+   naam aur mobile number na bhare (dono zaroori; 28 Dec: sirf yahi do). Ek phone par ek hi baar.
    - Entry Supabase me jaati hai (gate_submit → app_gate_entries); app sirf jod sakta hai, padh nahi sakta.
-     Accounts app me "App Visitors" → "Pehchaane hue dealers" me naam, firm, city, number dikhta hai.
+     Accounts app me "App Visitors" → "Pehchaane hue dealers" me naam aur number dikhta hai.
    - Band rehte waqt rate / photo page me aate hi nahi (P[], IMG[] aur Supabase ke jawab yahin saaf hote hain),
      isliye card, search, home, Quick Order, पूरा सेट, video — har jagah ek saath band.
    - Yeh aam visitor ke liye taala hai. Photo file ka seedha pata ya public view technical aadmi phir bhi khol sakta hai.
@@ -14,9 +14,9 @@
 if (window.AAD_GATE) return;
 
 /* ================= SETTING ================= */
-var LOCK = ["Premium Main Door Handles", "Concealed Handles", "Cabinet Handles"];
+var LOCK = ["Premium Main Door Handles", "Concealed Handles"];
 var LOCK_CODES = [];
-var SHOW = { "Premium Main Door Handles": "Premium Main Door", "Concealed Handles": "Concealed Handles", "Cabinet Handles": "Zinc Handles" };
+var SHOW = { "Premium Main Door Handles": "Premium Main Door", "Concealed Handles": "Concealed Handles" };
 /* =========================================== */
 
 var API = "https://rtgfbovemrxfsiflwmvp.supabase.co/rest/v1/rpc/gate_submit";
@@ -171,8 +171,6 @@ function paint() {
 var box = null, want = {}, pushed = false, busy = false;
 var F = [
   ["name", "aad_name", "आपका नाम · Your name", 'autocomplete="name" autocapitalize="words" maxlength="60"', "अपना नाम लिखें"],
-  ["firm", "aad_firm", "फर्म / दुकान का नाम · Firm name", 'autocomplete="organization" autocapitalize="words" maxlength="80"', "फर्म या दुकान का नाम लिखें"],
-  ["city", "aad_city", "शहर · City", 'autocomplete="address-level2" autocapitalize="words" maxlength="60"', "शहर का नाम लिखें"],
   ["mob", "aad_mob", "मोबाइल नंबर · Mobile number", 'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16"', "10 अंक का सही मोबाइल नंबर लिखें"]
 ];
 function digits(v) { v = String(v || "").replace(/\D/g, ""); if (v.length === 12 && v.indexOf("91") === 0) v = v.slice(2); if (v.length === 11 && v.charAt(0) === "0") v = v.slice(1); return v; }
@@ -183,9 +181,9 @@ function build() {
   box.innerHTML = '<div class="gt-bg"></div><form novalidate>' +
     '<button type="button" class="gt-x" aria-label="बंद करें">✕</button>' +
     '<div class="gt-h"><i>' + LOCKSVG + '</i><div><div class="gt-o">Exclusive range</div><h3 id="gtT"></h3></div></div>' +
-    '<p>रेट और फोटो देखने के लिए अपनी जानकारी भरें। बस एक बार, फिर सब खुला रहेगा।</p>' +
+    '<p>रेट और फोटो देखने के लिए अपना नाम और मोबाइल नंबर भरें। बस एक बार, फिर सब खुला रहेगा।</p>' +
     F.map(function (f, i) {
-      var inp = '<input id="gt_' + f[0] + '" name="' + f[0] + '" ' + f[3] + ' enterkeyhint="' + (i < 3 ? "next" : "go") + '" aria-describedby="gt_e_' + f[0] + '">';
+      var inp = '<input id="gt_' + f[0] + '" name="' + f[0] + '" ' + f[3] + ' enterkeyhint="' + (i < F.length - 1 ? "next" : "go") + '" aria-describedby="gt_e_' + f[0] + '">';
       return '<label for="gt_' + f[0] + '">' + f[2] + "</label>" + (f[0] === "mob" ? '<div class="gt-m"><span>+91</span>' + inp + "</div>" : inp) + '<span class="gt-e" id="gt_e_' + f[0] + '" role="alert"></span>';
     }).join("") +
     '<span class="gt-e" id="gt_e_all" role="alert"></span>' +
@@ -195,7 +193,7 @@ function build() {
   F.forEach(function (f, i) {
     var el = inp(f[0]); el.value = f[0] === "mob" ? digits(ls(f[1])) : ls(f[1]) || "";
     el.addEventListener("input", function () { err(f[0], ""); });
-    el.addEventListener("keydown", function (e) { if (e.key === "Enter" && i < 3) { e.preventDefault(); inp(F[i + 1][0]).focus(); } });
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter" && i < F.length - 1) { e.preventDefault(); inp(F[i + 1][0]).focus(); } });
     el.addEventListener("focus", function () { setTimeout(function () { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 280); });
   });
   box.querySelector(".gt-bg").onclick = box.querySelector(".gt-x").onclick = close;
@@ -239,7 +237,7 @@ function send() {
   var stop = function (m, k) { busy = false; go.disabled = false; go.textContent = txt; err(k || "all", m); if (k) inp(k).focus(); };
   var ac = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 15000);
   fetch(API, { method: "POST", signal: ac ? ac.signal : undefined, headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ p: { vid: vid(), name: val.name, city: val.city, firm: val.firm, mob: val.mob, item: want.code || want.cat, ref: ls("aad_ref"),
+    body: JSON.stringify({ p: { vid: vid(), name: val.name, mob: val.mob, item: want.code || want.cat, ref: ls("aad_ref"),
       device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "") ? "mobile" : "desktop", test: PV ? "1" : "" } }) })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (j) {

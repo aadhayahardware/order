@@ -35,6 +35,7 @@
     [].forEach.call(document.querySelectorAll('.pc,.h2-c'), function (card) {
       if (seen ? seen.has(card) : card.__sw) return;
       var code = codeOf(card); if (!code || !P2[code]) return;
+      if (window.AAD_GATE && AAD_GATE.has(code)) return; /* exclusive range: photo band */
       var im = card.querySelector('img'); if (!im) return;
       if (seen) seen.add(card); else card.__sw = 1;
       var first = im.getAttribute('src');
