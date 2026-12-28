@@ -24,6 +24,7 @@ var KEY = "sb_publishable_BjpMZA25KLEHoDiX1FYZmA_W_7XBwjN";
 var PIC = "gate-lock.svg?v=1";
 var PV = !!window.AAD_GATE_PREVIEW;
 var K = "aad_gate", GO = "aad_gate_go";
+var OWN = "cce55573cc81bd71e0fc4575da5445a8acc51cfdfbee2bf2bac3e5fe96d82249"; /* share.js wala HASH: owner code badle to yahan bhi */
 var CACHES = ["aad_dbcat_v3", "aad_vids_v1", "aad_fin_v1"];
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -31,7 +32,7 @@ function lsj(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } 
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function safe(c) { return String(c).replace(/[^A-Za-z0-9._-]/g, "_"); }
 
-var done = lsj(K), open = !!(done && done.id) || !!ls("aad_own");
+var done = lsj(K), open = !!(done && done.id) || ls("aad_own") === OWN;
 var LC = {}; /* band codes */
 
 function lockedCat(n) { return LOCK.indexOf(n) > -1; }
