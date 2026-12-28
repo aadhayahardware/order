@@ -23,7 +23,9 @@
     'img.sw-img.sw-out{opacity:0!important;transform:scale(.94)!important}' +
     '.sw-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;gap:4px;justify-content:center;pointer-events:none;z-index:3}' +
     '.sw-dots i{width:5px;height:5px;border-radius:50%;background:rgba(0,0,0,.18);transition:background .3s,width .3s}' +
-    '.sw-dots i.on{background:#C8A84A;width:12px;border-radius:3px}';
+    '.sw-dots i.on{background:#C8A84A;width:12px;border-radius:3px}' +
+    /* Premium Main Door pastel photos (-p1..-p4.jpg) keep their own colours on the tinted cards */
+    [1, 2, 3, 4].map(function (n) { return 'img[src*="AH-PM-MD-00"][src$="-p' + n + '.jpg"]'; }).join(',') + '{mix-blend-mode:normal!important}';
   document.head.appendChild(css);
 
   function codeOf(card) {
