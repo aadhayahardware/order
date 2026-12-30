@@ -538,8 +538,9 @@ function openCats() {
 var qSheet, QP = [], QSTK = null, QSTK_AT = 0;
 function loadStock() {
   if (QSTK && Date.now() - QSTK_AT < 60000) return Promise.resolve(QSTK);
-  return sbFetch('v_public_stock?select=app_code,size,finish,qty&qty=gt.0', { range: '0-4999' })
-    .then(function (rows) { var m = {}; (rows || []).forEach(function (r) { var q = Number(r.qty) || 0; if (q <= 0) return; (m[r.app_code] = m[r.app_code] || {})[r.size + '||' + r.finish] = q; }); QSTK = m; QSTK_AT = Date.now(); return m; })
+  /* godown.js laga ho to Pune ka stock bhi jodo (card tag, button ke number, Quick Order, home) — warna sirf Rajkot, pehle jaisa */
+  return Promise.all([sbFetch('v_public_stock?select=app_code,size,finish,qty&qty=gt.0', { range: '0-4999' }), window.AAD_GODOWN ? AAD_GODOWN.pune() : []])
+    .then(function (two) { var m = {}; (two[0] || []).concat(two[1] || []).forEach(function (r) { var q = Number(r.qty) || 0; if (q <= 0) return; var c = m[r.app_code] = m[r.app_code] || {}, k = r.size + '||' + r.finish; c[k] = (c[k] || 0) + q; }); QSTK = m; QSTK_AT = Date.now(); return m; })
     .catch(function () { return QSTK || {}; });
 }
 function stockOf(code, size, fin) {
