@@ -1,4 +1,4 @@
-/* AADHAYA — Godown stock table (godown.js) v1 · 30 Dec 2026
+/* AADHAYA — Godown stock table (godown.js) v2 · live 30 Dec 2026
    Product page par "LIVE STOCK" ke ek total dabbe ki jagah table:
    size (inch + mm) → uske neeche finish → RAJKOT (hara) aur PUNE (neela) ka alag-alag stock.
    Jahan maal nahi wahan "No stock". Total nahi dikhata. (Yatin ka pasand kiya preview, 30 Dec 2026)
