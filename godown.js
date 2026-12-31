@@ -1,7 +1,8 @@
-/* AADHAYA — Godown stock table (godown.js) v2 · live 30 Dec 2026
+/* AADHAYA — Godown stock table (godown.js) v3 · NAMUNA, live nahi (31 Dec 2026)
    Product page par "LIVE STOCK" ke ek total dabbe ki jagah table:
    size (inch + mm) → uske neeche finish → RAJKOT (hara) aur PUNE (neela) ka alag-alag stock.
-   Jahan maal nahi wahan "No stock". Total nahi dikhata. (Yatin ka pasand kiya preview, 30 Dec 2026)
+   Rajkot me maal nahi to "No stock", Pune me maal nahi to "जल्द आ रहा है". Total nahi dikhata.
+   LOW se kam maal ho to number narangi rang me, neeche "कम स्टॉक". (Yatin, 30 aur 31 Dec 2026)
 
    - Rajkot = v_public_stock (wahi number jo app pehle se dikhata hai, koi badlaav nahi).
    - Pune   = v_public_stock_pune (alag, sirf padhne wali view). Goa ka stock yahan kabhi nahi aata.
@@ -10,7 +11,7 @@
    - Dealer aisa size / finish chune jisme maal nahi, to woh line bhi "No stock" ke saath aa jaati hai.
    - Stock ka jawab na aaye to "No stock" nahi likhta (galat na dikhe) — "—" dikhata hai.
    - Card ka "N PCS" tag, size / finish button ke number, Quick Order aur home ka live stock:
-     ui.js isi file se Pune ka stock lekar dono godown ka jod dikhata hai (AAD_GODOWN.pune).
+     ui.js isi file se Pune ka stock lekar dono godown ka jod dikhata hai (AAD_GODOWN.pune). Un par LOW ka koi asar nahi.
    Hatana ho to: index.html se iski <script> line hata dijiye — purana dabba wapas aa jaata hai. */
 (function () {
 "use strict";
@@ -18,6 +19,10 @@ if (typeof P === "undefined" || !document.getElementById("shBody")) return;
 
 /* "always" = Pune ka khana hamesha · "auto" = Pune me pehla maal aate hi apne aap */
 var PUNE_COL = window.AAD_PUNE_COL || "always";
+/* isse KAM pcs = "कम स्टॉक" (50 ka matlab 1 se 49). 0 likho to yeh label band. */
+var LOW = window.AAD_LOW_STOCK === undefined ? 50 : +window.AAD_LOW_STOCK || 0;
+/* khaali khane me kya likha aaye */
+var ZERO = { r: "No stock", p: "जल्द आ रहा है" };
 var API = "https://rtgfbovemrxfsiflwmvp.supabase.co/rest/v1/";
 var KEY = "sb_publishable_BjpMZA25KLEHoDiX1FYZmA_W_7XBwjN";
 var Q = "?select=app_code,size,finish,qty&qty=gt.0&order=app_code.asc";
@@ -64,7 +69,7 @@ function load() {
   var a = rowsOf("v_public_stock").then(function (r) { RAJ = toMap(r); }, function () {});
   return Promise.all([a, pune()]).then(paint);
 }
-window.AAD_GODOWN = { pune: pune };
+window.AAD_GODOWN = { pune: pune, sizeName: sizeName };
 
 /* ---------- size ka naam: "96mm" -> 4 inch + 96mm ---------- */
 /* handle ka mm -> bazaar wala inch (Yatin ke bill / parchi jaisa) */
@@ -92,8 +97,9 @@ function cell(map, k, cls) {
   if (!map) return '<div class="gd-c ' + cls + '" role="cell"><span class="gd-no">—</span></div>';
   var n = (map[cur.code] || {})[k] || 0;
   return '<div class="gd-c ' + cls + '" role="cell">' + (n > 0
-    ? '<span><b' + (n > 999 ? ' class="big"' : '') + '>' + n.toLocaleString("en-IN") + '</b> <i>' + unit(n) + '</i></span>'
-    : '<span class="gd-no">No stock</span>') + '</div>';
+    ? '<span' + (n < LOW ? ' class="gd-low"' : '') + '><b' + (n > 999 ? ' class="big"' : '') + '>' + n.toLocaleString("en-IN") + '</b> <i>' + unit(n) + '</i>' +
+      (n < LOW ? '<em>कम स्टॉक</em>' : '') + '</span>'
+    : '<span class="gd-no' + (cls === "p" ? ' gd-soon' : '') + '">' + ZERO[cls] + '</span>') + '</div>';
 }
 function sel() { return (selSize || "-") + "||" + (selFin || "-"); }
 
@@ -161,7 +167,8 @@ function paint(user) {
     if (fresh) {
       el = document.createElement("div"); el.id = "gdStk"; el.setAttribute("role", "table"); el.setAttribute("aria-label", "Live stock by godown");
       var mdl = pad.querySelector(".mdl");
-      if (mdl && mdl.parentNode === pad) pad.insertBefore(el, mdl.nextSibling); else pad.insertBefore(el, pad.firstChild);
+      var hd = pad.querySelector(".pd-hd") || mdl;                                /* pdp.js ne upar ka hissa jod diya ho to uske baad */
+      if (hd && hd.parentNode === pad) pad.insertBefore(el, hd.nextSibling); else pad.insertBefore(el, pad.firstChild);
       el.addEventListener("click", tap);
       S = { code: cur.code, el: el, def: sel(), touched: false, all: false, key: "" };
     }
@@ -224,6 +231,10 @@ st.textContent =
 "#gdStk .gd-l .gd-c i{font-size:13px;font-weight:500}" +
 "#gdStk .gd-c.r{color:#0B7A32}#gdStk .gd-c.p{color:#185FA5}" +
 "#gdStk .gd-no{color:#6F6F69;font-size:clamp(13px,3.6vw,15px);font-weight:500;white-space:nowrap}" +
+"#gdStk .gd-soon{color:#2F689F;font-size:clamp(12.5px,3.4vw,14.5px);font-weight:600;line-height:1.3;white-space:normal}" +
+/* kam maal: number narangi, neeche chhota label */
+"#gdStk .gd-l .gd-low b,#gdStk .gd-l .gd-low i{color:#C2500A}" +
+"#gdStk .gd-low em{display:block;width:max-content;margin:3px auto 0;padding:1px 8px 2px;border-radius:20px;background:#FDEBDC;color:#A8430A;font-style:normal;font-size:12px;font-weight:700;line-height:1.35}" +
 /* sab dikhao */
 "#gdStk .gd-m{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:12px 10px;border:0;border-top:1px solid #E2DFD4;background:#F7F5EE;color:#5F5A4B;font-size:13.5px;font-weight:600;line-height:1.2;font-family:inherit;cursor:pointer}" +
 "#gdStk .gd-m svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}" +
